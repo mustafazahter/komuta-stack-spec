@@ -7,7 +7,7 @@
 ## Komuta'ya kurulum
 
 1. `komuta.yaml` içindeki `<...>` değerlerini doldur.
-2. `console.komuta.io/stacks/new` > Kaynak > komuta.yaml kutusuna yapıştır > Planı incele > Yayınla.
+2. `console.komuta.io/stacks/new` > Kaynak > YAML yapıştır (ya da dosyayı yükle) > Planı incele > Yayınla.
 3. Proje panelde önceden var olmalı; Stack proje yaratmaz.
 
 ## Yerelde

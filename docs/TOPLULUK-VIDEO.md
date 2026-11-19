@@ -45,7 +45,7 @@ Hedef: izleyici stack'i kurmaya ve **kendi stack'ini yapmaya** çekilsin.
 
 Kurulum (5 dk): <repo-adresi>
 1. Repoyu fork et, komuta.yaml içindeki <...> değerlerini doldur
-2. console.komuta.io/stacks/new > Kaynak > komuta.yaml kutusuna yapıştır
+2. console.komuta.io/stacks/new > Kaynak > YAML yapıştır (ya da dosyayı yükle)
 3. Planı incele > sırları güvenli forma gir > Yayınla
 
 00:00 Kanca
