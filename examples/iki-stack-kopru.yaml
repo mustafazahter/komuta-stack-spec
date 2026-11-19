@@ -1,0 +1,89 @@
+# ============================================================================
+#  Örnek 5 · İki Stack köprüsü (tüketici taraf)
+# ============================================================================
+#  Bu manifest "tüketici" Stack'tir. Başka bir Stack'in (sağlayıcı) servisinin
+#  adresini valueFrom.service.stack ile bağlar. Adresi elle yazmana gerek yok:
+#
+#      valueFrom:
+#        service:
+#          stack: <sağlayıcı Stack adı>
+#          name:  <o Stack'teki servis adı>
+#          property: url | host
+#
+#  Plan aşamasında şunlar denetlenir:
+#    - o adda bir Stack var mı          (SERVICE_REFERENCE_STACK_NOT_FOUND)
+#    - o Stack o servisi çalıştırıyor mu (SERVICE_REFERENCE_NOT_FOUND)
+#    - o servis network.public: true mu  (SERVICE_REFERENCE_NOT_PUBLIC)
+#
+#  SIRA: önce sağlayıcıyı yayınla (servisinde network.public: true olmalı),
+#  sonra bu Stack'i planla. Sağlayıcının BRIDGE_TOKEN'ı bu tarafta bir prompt
+#  sırrı olarak girilir (iki taraf aynı değeri taşımalı).
+#
+#  Sağlayıcı tarafta gereken asgari parça (kendi manifest'inde):
+#      network: { public: true }      # servis, adı aşağıdaki "name" ile aynı
+# ============================================================================
+version: 1
+name: <tuketici-stack-adi>
+
+target:
+  project: <proje-adi>
+  region: Germany-East
+  deploymentTarget: paas
+  connections:
+    git: <git-baglanti-adi>
+    registry: komuta
+
+apply:
+  prune: false
+  createMissingProject: false
+  maxParallel: 3
+
+secrets:
+  - name: bridge-token
+    source: generate
+    length: 48
+  - name: saglayici-bridge-token
+    source: prompt
+    required: true                # sağlayıcı Stack'in BRIDGE_TOKEN değeri
+
+services:
+  - name: tuketici
+    workload: service
+    source:
+      repository: https://github.com/<kullanici>/<repo>.git
+      branch: main
+    build:
+      strategy: dockerfile
+      dockerfile: Dockerfile
+      context: .
+    compute:
+      plan: dz-dev
+    ports:
+      - name: http
+        containerPort: 8080
+        primary: true
+    network:
+      public: true
+    env:
+      - name: BRIDGE_TOKEN
+        sensitive: true
+        valueFrom:
+          secret: bridge-token
+      # Başka Stack'in servisinin adresi (parça 1/2: adres, değer gizli değil)
+      - name: BRIDGE_SAGLAYICI_URL
+        valueFrom:
+          service:
+            stack: <saglayici-stack-adi>
+            name: <saglayici-servis-adi>
+            property: url
+      # parça 2/2: token. stack_kit iki parçayı doğrudan okur (BRIDGE_<AD>_URL + BRIDGE_<AD>_TOKEN);
+      # köprü adı küçük harf: saglayici. Birleştirme betiği gerekmez.
+      - name: BRIDGE_SAGLAYICI_TOKEN
+        sensitive: true
+        valueFrom:
+          secret: saglayici-bridge-token
+    health:
+      readiness:
+        type: httpGet
+        path: /health
+        port: 8080

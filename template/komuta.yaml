@@ -1,0 +1,106 @@
+# ============================================================================
+#  <STACK-ADI> · Komuta Stack  (stack-spec şablonu)
+# ============================================================================
+#  Bu dosyayı console.komuta.io/stacks/new ekranındaki komuta.yaml kutusuna
+#  yapıştır: Kaynak -> komuta.yaml -> Planı incele -> Yayınla.
+#
+#  <...> yer tutucularını doldur, sonra doğrula:
+#      python tools/validate_stack.py .
+#  Kurallar: docs/KOMUTA-YAML.md (stack-spec reposunda)
+# ============================================================================
+version: 1
+name: <stack-adi>                 # hesabında benzersiz; küçük harf-rakam-tire
+
+target:
+  project: <proje-adi>            # panelde ÖNCEDEN oluşturulmuş proje (Stack yaratmaz)
+  region: Germany-East
+  deploymentTarget: paas
+  connections:
+    git: <git-baglanti-adi>       # Komuta'daki Git bağlantısının ADI (repo adresi değil)
+    registry: komuta              # derlenen imajın saklanacağı container image deposu
+
+apply:
+  prune: false
+  createMissingProject: false     # apply'da proje yaratma adaptörü yok
+  maxParallel: 3
+
+secrets:
+  # Köprü anahtarı: Komuta üretir, manifest'te durmaz.
+  - name: bridge-token
+    source: generate
+    length: 48
+  # Webhook imza sırrı: Komuta üretir.
+  - name: hook-secret
+    source: generate
+    length: 48
+
+services:
+  - name: <servis-adi>            # örn. ornek-stack
+    workload: service
+    source:
+      repository: https://github.com/<kullanici>/<repo>.git
+      branch: main
+    build:
+      strategy: dockerfile        # hazır imaj stratejisi yok; kaynaktan build edilir
+      dockerfile: Dockerfile
+      context: .
+    compute:
+      plan: dz-dev                # 0.5 CPU / 1 GiB, aylık 9 USD (dz-nano ücretsiz ama çok küçük)
+    ports:
+      - name: http
+        containerPort: 8080
+        primary: true
+    network:
+      public: true
+    env:
+      # Ayarlar: gizli OLMAYAN değerler literal yazılır. Değerler birleştirilemez.
+      - name: STACK_NAME
+        value: <stack-adi>
+      - name: PLUGINS_DIR
+        value: plugins
+      - name: HTTP_HOST
+        value: 0.0.0.0
+      - name: HTTP_PORT
+        value: "8080"
+      - name: LOG_LEVEL
+        value: info
+      - name: TZ
+        value: Europe/Istanbul
+      # Sırlar: ..._TOKEN / ..._SECRET / ..._PASSWORD / ..._API_KEY adları hassastır;
+      # inline value yasak, secrets + valueFrom.secret ile bağlanır.
+      - name: BRIDGE_TOKEN
+        sensitive: true
+        valueFrom:
+          secret: bridge-token
+      - name: HOOK_SECRET
+        sensitive: true
+        valueFrom:
+          secret: hook-secret
+      # Başka bir stack'e bağlanmak için (stack_kit parçalı değişkenleri doğrudan okur;
+      # Komuta değerleri birleştirmediği için URL ve token AYRI verilir):
+      #   - name: BRIDGE_ORNEK_URL
+      #     valueFrom:
+      #       service: {stack: <saglayici-stack-adi>, name: <saglayici-servis-adi>, property: url}
+      #   - name: BRIDGE_ORNEK_TOKEN
+      #     sensitive: true
+      #     valueFrom: {secret: ornek-bridge-token}      # secrets altında source: prompt
+      # Giden webhook: WEBHOOKS_OUT_URL (value) + WEBHOOKS_OUT_SECRET (secret); çoklu için _2 .. _9
+    storage:
+      - name: <servis-adi>-data   # bu disk yalnız bu servise aittir
+        mountPath: /data
+        plan: Free                # 1 GB, ücretsiz
+    health:
+      readiness:
+        type: httpGet
+        path: /health
+        port: 8080
+        initialDelaySeconds: 5
+        periodSeconds: 10
+      liveness:
+        type: httpGet
+        path: /health
+        port: 8080
+        initialDelaySeconds: 30
+        periodSeconds: 20
+    autoDeploy:
+      enabled: true

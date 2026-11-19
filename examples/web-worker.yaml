@@ -1,0 +1,132 @@
+# ============================================================================
+#  Örnek 3 · Web + worker + PostgreSQL
+# ============================================================================
+#  İki servis aynı repodan, aynı imajdan, farklı MODE değeriyle çalışır:
+#    web     genel HTTP servisi (port, health, ölçekleme)
+#    worker  port açmayan arka plan işleyicisi
+#
+#  - worker, web'in adresini valueFrom.service ile alır; bu yalnız web'de
+#    network.public: true olduğu için çalışır. Özel servisin adresi literal yazılır.
+#  - Depolama servise özeldir: web ve worker aynı diski paylaşamaz.
+#    Ortak veri için addon (veritabanı) kullan.
+# ============================================================================
+version: 1
+name: <stack-adi>
+
+target:
+  project: <proje-adi>
+  region: Germany-East
+  deploymentTarget: paas
+  connections:
+    git: <git-baglanti-adi>
+    registry: komuta
+
+apply:
+  prune: false
+  createMissingProject: false
+  maxParallel: 3
+
+secrets:
+  - name: app-secret-key
+    source: generate
+    length: 48
+
+addons:
+  - name: siparis-db
+    type: postgres
+    plan: postgres-512m
+    network:
+      access: private-only
+
+services:
+  - name: web
+    workload: service
+    source:
+      repository: https://github.com/<kullanici>/<repo>.git
+      branch: main
+    build:
+      strategy: dockerfile
+      dockerfile: Dockerfile
+      context: .
+    compute:
+      plan: dz-dev
+      replicas:
+        mode: autoscale           # 1 <= min <= max
+        min: 1
+        max: 3
+        cpuTargetPercent: 70
+    ports:
+      - name: http
+        containerPort: 8000
+        primary: true
+    network:
+      public: true
+    env:
+      - name: MODE
+        value: web
+      - name: APP_SECRET_KEY
+        sensitive: true
+        valueFrom:
+          secret: app-secret-key
+      - name: DB_HOST
+        valueFrom:
+          addon:
+            name: siparis-db
+            property: host
+      - name: DB_PASSWORD
+        sensitive: true
+        valueFrom:
+          addon:
+            name: siparis-db
+            property: password
+    health:
+      readiness:
+        type: httpGet
+        path: /health
+        port: 8000
+      liveness:
+        type: httpGet
+        path: /health
+        port: 8000
+        initialDelaySeconds: 30
+    autoDeploy:
+      enabled: true
+
+  - name: worker
+    workload: service             # worker de bir "service"; yalnız port ve public yok
+    source:
+      repository: https://github.com/<kullanici>/<repo>.git
+      branch: main
+    build:
+      strategy: dockerfile
+      dockerfile: Dockerfile
+      context: .
+    compute:
+      plan: dz-dev
+    env:
+      - name: MODE
+        value: worker
+      - name: WEB_URL
+        valueFrom:
+          service:
+            name: web             # web public olduğu için geçerli
+            property: url
+      - name: DB_HOST
+        valueFrom:
+          addon:
+            name: siparis-db
+            property: host
+      - name: DB_PASSWORD
+        sensitive: true
+        valueFrom:
+          addon:
+            name: siparis-db
+            property: password
+    health:
+      liveness:
+        type: exec
+        command: ["sh", "-c", "test -f /tmp/worker.alive"]
+        initialDelaySeconds: 30
+        periodSeconds: 30
+    autoDeploy:
+      enabled: true

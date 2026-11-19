@@ -1,0 +1,5 @@
+# stack_kit (vendor edilmiş, bkz. stack_kit/VENDORED.txt) bunlara bağlıdır.
+fastapi>=0.110
+uvicorn>=0.27
+httpx>=0.27
+pydantic>=2.6

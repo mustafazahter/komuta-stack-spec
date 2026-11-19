@@ -1,0 +1,12 @@
+# Yerel çalıştırma: docker compose up --build
+services:
+  app:
+    build: .
+    env_file:
+      - .env            # .env.example'ı kopyalayıp doldur; .env repoya girmez
+    ports:
+      - "8080:8080"
+    volumes:
+      - app-data:/data
+volumes:
+  app-data:

@@ -1,0 +1,77 @@
+# ============================================================================
+#  Örnek 4 · Zamanlanmış iş (cronjob) + tek seferlik iş (job)
+# ============================================================================
+#  Job ve CronJob trafik almaz ve replika ölçeklemez. Bu yüzden şunlar YASAK:
+#    storage, health, ports, compute.replicas, rollout, network.public: true,
+#    access, routes
+#  cronjob için schedule.cron ZORUNLU. Çalıştırma biçimi execution altında.
+#  Saat dilimi: schedule.timeZone
+# ============================================================================
+version: 1
+name: <stack-adi>
+
+target:
+  project: <proje-adi>
+  region: Germany-East
+  deploymentTarget: paas
+  connections:
+    git: <git-baglanti-adi>
+    registry: komuta
+
+apply:
+  prune: false
+  createMissingProject: false
+  maxParallel: 3
+
+secrets:
+  - name: webhook-secret
+    source: prompt
+    required: true                # apply öncesi tek kullanımlık güvenli formda girilir
+
+services:
+  - name: gecelik-temizlik
+    workload: cronjob
+    source:
+      repository: https://github.com/<kullanici>/<repo>.git
+      branch: main
+    build:
+      strategy: dockerfile
+      dockerfile: Dockerfile
+      context: .
+    compute:
+      plan: dz-nano               # ücretsiz paket
+    schedule:
+      cron: "0 3 * * *"           # her gün 03:00
+      timeZone: Europe/Istanbul
+    execution:
+      restartPolicy: OnFailure
+      backoffLimit: 2
+      command: ["python"]
+      args: ["-m", "app.temizlik"]
+    env:
+      - name: LOG_LEVEL
+        value: info
+      - name: WEBHOOK_SECRET
+        sensitive: true
+        valueFrom:
+          secret: webhook-secret
+
+  - name: tek-seferlik-gecis
+    workload: job
+    source:
+      repository: https://github.com/<kullanici>/<repo>.git
+      branch: main
+    build:
+      strategy: dockerfile
+      dockerfile: Dockerfile
+      context: .
+    compute:
+      plan: dz-nano
+    execution:
+      restartPolicy: Never
+      backoffLimit: 1
+      command: ["python"]
+      args: ["-m", "app.gecis"]
+    env:
+      - name: LOG_LEVEL
+        value: info

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="200" viewBox="0 0 880 200" role="img" aria-label="Komuta Stack Spec">
+  <rect width="880" height="200" rx="14" fill="#FFFFFF" stroke="#E4E7EC"/>
+  <g transform="translate(48,52)">
+    <rect x="0" y="0" width="96" height="96" rx="18" fill="#16162E"/>
+    <rect x="18" y="18" width="60" height="16" rx="4" fill="#096FF5"/>
+    <rect x="18" y="40" width="60" height="16" rx="4" fill="#4C9BFF"/>
+    <rect x="18" y="62" width="60" height="16" rx="4" fill="#A9CCFF"/>
+  </g>
+  <text x="172" y="96" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="40" font-weight="700" fill="#16162E">Komuta Stack Spec</text>
+  <text x="174" y="130" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="18" fill="#475467">Standart, şablon ve doğrulayıcı: kendi projeni Komuta stack'ine çevir</text>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" fill="#096FF5">
+    <text x="174" y="160">komuta.yaml  ·  plugins/  ·  köprü  ·  validate_stack.py</text>
+  </g>
+</svg>

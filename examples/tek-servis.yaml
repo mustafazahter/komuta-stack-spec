@@ -1,0 +1,84 @@
+# ============================================================================
+#  Örnek 1 · Tek servis
+# ============================================================================
+#  En küçük gerçekçi Stack: tek HTTP servisi, bir üretilmiş sır, bir kalıcı
+#  disk, sağlık probları. Başka hiçbir kaynak yok.
+#
+#  <...> içindeki değerleri kendine göre doldur:
+#    <stack-adi>        bu Stack'in adı (hesabında benzersiz olmalı)
+#    <proje-adi>        panelde ÖNCEDEN oluşturduğun proje
+#    <git-baglanti-adi> Komuta'daki Git bağlantısının ADI (repo adresi değil)
+#    <kullanici>/<repo> kendi GitHub reposun
+# ============================================================================
+version: 1
+name: <stack-adi>
+
+target:
+  project: <proje-adi>            # Stack proje yaratmaz; önceden var olmalı
+  region: Germany-East
+  deploymentTarget: paas
+  connections:
+    git: <git-baglanti-adi>
+    registry: komuta
+
+apply:
+  prune: false
+  createMissingProject: false     # apply'da proje yaratma adaptörü yok
+  maxParallel: 3
+
+secrets:
+  # Değer manifest'te durmaz; Komuta apply öncesi üretir ve saklar.
+  - name: bridge-token
+    source: generate
+    length: 48
+
+services:
+  - name: ornek-api
+    workload: service
+    source:
+      repository: https://github.com/<kullanici>/<repo>.git
+      branch: main
+    build:
+      strategy: dockerfile
+      dockerfile: Dockerfile
+      context: .
+    compute:
+      plan: dz-dev                # 0.5 CPU / 1 GiB, aylık 9 USD
+    ports:
+      - name: http
+        containerPort: 8080
+        primary: true
+    network:
+      public: true
+    # Servisi Komuta girişinin arkasına almak istersen (webhook alan servislerde
+    # KULLANMA, dışarıdan gelen çağrıları da engeller):
+    # access:
+    #   signIn: true
+    env:
+      - name: LOG_LEVEL
+        value: info
+      - name: TZ
+        value: Europe/Istanbul
+      - name: BRIDGE_TOKEN        # ..._TOKEN adı hassas sayılır: value yasak
+        sensitive: true
+        valueFrom:
+          secret: bridge-token
+    storage:
+      - name: ornek-data          # bu disk yalnız bu servise aittir
+        mountPath: /data
+        plan: Free                # 1 GB, ücretsiz
+    health:
+      readiness:
+        type: httpGet
+        path: /health
+        port: 8080
+        initialDelaySeconds: 5
+        periodSeconds: 10
+      liveness:
+        type: httpGet
+        path: /health
+        port: 8080
+        initialDelaySeconds: 30
+        periodSeconds: 20
+    autoDeploy:
+      enabled: true

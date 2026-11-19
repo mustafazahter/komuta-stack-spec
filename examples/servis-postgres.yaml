@@ -1,0 +1,100 @@
+# ============================================================================
+#  Örnek 2 · Servis + yönetilen PostgreSQL
+# ============================================================================
+#  Addon'un ürettiği değerler (host, port, kullanıcı, şifre, bağlantı dizesi)
+#  ASLA "prompt" sırrı olarak elle girilmez; valueFrom.addon ile bağlanır.
+#  Komuta gerçek değeri servis yaratılırken enjekte eder.
+#
+#  Kurallar:
+#    - addon password / connectionString  =>  sensitive: true ZORUNLU
+#    - Değerler birleştirilemez (interpolasyon yok). Bağlantı dizesinin belirli
+#      bir biçimde olması gerekiyorsa parçaları ayrı bağla ve uygulamanda birleştir.
+#
+#  Maliyet: dz-dev 9 USD + postgres-512m 6.51 USD (aylık, yaklaşık).
+# ============================================================================
+version: 1
+name: <stack-adi>
+
+target:
+  project: <proje-adi>
+  region: Germany-East
+  deploymentTarget: paas
+  connections:
+    git: <git-baglanti-adi>
+    registry: komuta
+
+apply:
+  prune: false
+  createMissingProject: false
+  maxParallel: 3
+
+secrets: []
+
+addons:
+  - name: ornek-db
+    type: postgres
+    plan: postgres-512m           # 0.25 CPU / 512 MB / 5 GB. Listeyi panelden doğrula.
+    network:
+      access: private-only        # veritabanı internete açılmaz
+
+services:
+  - name: ornek-api
+    workload: service
+    source:
+      repository: https://github.com/<kullanici>/<repo>.git
+      branch: main
+    build:
+      strategy: dockerfile
+      dockerfile: Dockerfile
+      context: .
+    compute:
+      plan: dz-dev
+    ports:
+      - name: http
+        containerPort: 8080
+        primary: true
+    network:
+      public: true
+    env:
+      - name: LOG_LEVEL
+        value: info
+      - name: DB_HOST
+        valueFrom:
+          addon:
+            name: ornek-db
+            property: host
+      - name: DB_PORT
+        valueFrom:
+          addon:
+            name: ornek-db
+            property: port
+      - name: DB_NAME
+        valueFrom:
+          addon:
+            name: ornek-db
+            property: database
+      - name: DB_USER
+        valueFrom:
+          addon:
+            name: ornek-db
+            property: user
+      - name: DB_PASSWORD
+        sensitive: true           # password / connectionString için zorunlu
+        valueFrom:
+          addon:
+            name: ornek-db
+            property: password
+      # Hazır bağlantı dizesi isteyen uygulamalar için (biçimini Komuta belirler):
+      - name: DATABASE_URL
+        sensitive: true
+        valueFrom:
+          addon:
+            name: ornek-db
+            property: connectionString
+    health:
+      readiness:
+        type: httpGet
+        path: /health
+        port: 8080
+        initialDelaySeconds: 10
+        periodSeconds: 10
