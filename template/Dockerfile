@@ -11,7 +11,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY stack_kit ./stack_kit
 COPY src ./src
 COPY plugins ./plugins
-RUN useradd --create-home --uid 10001 app && mkdir -p /data && chown -R app:app /data /app
+# Komuta diski için uygulama uid/gid 1000 ile çalışmalı ve /data imajda 1000'e ait olmalı.
+# Root olarak başlayıp diski başka uid'e chown etme: sonraki yayında platformun disk hazırlığı bozulur.
+RUN useradd --create-home --uid 1000 --user-group app && mkdir -p /data && chown -R app:app /data /app
 USER app
 
 ENV PYTHONPATH=/app:/app/src

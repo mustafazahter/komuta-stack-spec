@@ -72,3 +72,9 @@ Günlüğe token, `Authorization` başlığı veya chat içeriği yazma. Hata me
 3. Public yapmadan önce repo private iken Komuta'da denendi.
 
 Tam liste: [YAYIN-KONTROL-LISTESI.md](YAYIN-KONTROL-LISTESI.md).
+
+## Konteyner kullanıcısı ve kalıcı disk (canlı denemeyle öğrenildi)
+
+Komuta'da kalıcı disk kullanan bir stack'in imajı **uid/gid 1000 ile root olmadan** çalışmalı ve disk dizini imajda 1000'e ait olmalı (`useradd --uid 1000`, `chown 1000:1000 /data`, `USER 1000`). Root başlayıp çalışırken diski başka bir uid'e `chown` etme: ilk yayın sağlıklı çalışır ama sonraki güncelleme başlamaz ve rollout iptal olur (log: `can't create ... .komuta-seed.lock: Permission denied`). Çalışan örnek: `komuta-mt5-trader` imajı ve bu reponun `template/Dockerfile` dosyası.
+
+*EN: Run the container as uid/gid 1000 without root and make the data directory owned by 1000 in the image. Do not start as root and chown the volume to another uid, or the next rollout will fail.*
