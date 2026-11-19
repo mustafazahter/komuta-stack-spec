@@ -246,11 +246,26 @@ network:
 
 ```yaml
 access:
-  signIn: true          # Komuta girişi gerekir
-  allowIps: ["203.0.113.0/24"]   # yalnız bu genel adresler
+  signIn: true                    # Komuta girişi gerekir (TÜM site)
+  organization: false             # true (varsayılan) = kuruluştaki herkes; false = yalnız sen
+  allowIps: ["203.0.113.0/24"]    # yalnız bu genel adresler
 ```
 
-Yalnız `network.public: true` servis için. Özel/loopback/dokümantasyon aralıkları reddedilir (`ACCESS_ALLOW_IP_NOT_PUBLIC`). Webhook alan serviste `signIn: true` kullanma; dışarıdan gelen çağrıları da engeller. Bloğu hiç yazmamak, koruma kararını konsola ve kuruluş varsayılanına bırakır.
+- Yalnız `network.public: true` servis için; job/cronjob'da yasak. `allowIps`: genel IPv4/IPv6 adresi veya host bitsiz CIDR; özel/loopback/dokümantasyon aralıkları reddedilir (`ACCESS_ALLOW_IP_NOT_PUBLIC`). `signIn` ve `allowIps` birlikte yazılırsa ikisi de gerekir.
+- Bloğu hiç yazmamak koruma kararını konsola ve kuruluşun varsayılanına bırakır; `signIn: false` ve `allowIps` yok: servis açıkça herkese açık.
+- Yeni servis yaratırken koruma uygulanır; var olan servisi devralırken (Devral/Adopt) uygulanmaz, önce devral, sonraki sürümde yaz.
+
+**Manifestte YALNIZ bu üç alan vardır.** Şunlar manifestte yoktur, yalnız konsoldan/MCP'den ayarlanır: yol kuralları (engellenen sayfalar, girişsiz açık yollar, yalnız seçili kişilere açık sayfalar), kimlik iletme (uygulamaya "kim girdi" bilgisi), kişi/kuruluş paylaşımları, makineler için servis token'ları, özel ağ izinleri.
+
+> **Dikkat: `signIn: true` TÜM siteyi kilitler.** n8n, MCP istemcisi (Claude Desktop), webhook gönderen siteler ve başka stack'ler kapıda kalır. Panel + makine yolu (`/bridge`, `/mcp`, `/hook`) olan servise yazma. Doğru model: yol bazlı kural (Komuta girişi yalnız panel yoluna; makine yolları kendi token/HMAC'iyle açık; konsol/MCP ile ayarlanır, **canlıda denenmedi**) veya uygulamanın kendi parolası. Telegram gibi dışarı doğru çalışan botlar bu korumadan etkilenmez. Tam model, makineleri bağlama yolları ve hangilerinin doğrulandığı: [GUVENLIK.md](GUVENLIK.md#4-erişim-ve-güvenlik-modeli).
+
+```yaml
+# YANLIŞ: webhook alan, n8n/MCP ile konuşan servis
+access:
+  signIn: true
+
+# DOĞRU: access yazma; uygulamanın kendi kimliği (BRIDGE_TOKEN, HOOK_SECRET, panel parolası) korur
+```
 
 ### 7.7 storage
 

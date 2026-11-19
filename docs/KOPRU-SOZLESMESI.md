@@ -55,7 +55,7 @@ URL parçası gizli değildir (`valueFrom.service` ile başka Stack'ten bile gel
 ## 2. Kimlik
 
 `Authorization: Bearer <BRIDGE_TOKEN>` **veya** `X-Bridge-Token: <BRIDGE_TOKEN>`. Karşılaştırma sabit zamanlıdır. Token sorgu dizesinde (`?token=`) **kabul edilmez**.
-Yalnız `GET /health` açıktır; `/bridge/manifest` dahil diğer her uç korumalıdır. IP başına kısa sürede çok sayıda kimlik hatasından sonra `429 rate_limited` (+ `Retry-After`) döner.
+Yalnız `GET /health` açıktır; `/bridge/manifest` dahil diğer her uç korumalıdır. Yüzeyler ayrıca köprü kapısıyla kapatılabilir (bölüm 10). IP başına kısa sürede çok sayıda kimlik hatasından sonra `429 rate_limited` (+ `Retry-After`) döner.
 
 ```sh
 curl -s -o /dev/null -w "%{http_code}\n" "$STACK/bridge/manifest"          # 401
@@ -250,3 +250,24 @@ Tam örnek: `examples/iki-stack-kopru.yaml`.
 - Kit CLI: `python -m stack_kit tools | call | doctor | new-plugin` (`tools` ve `call` çalıştırıldı; `doctor` sır değerini yazdırmaz).
 
 n8n bağlama adımları: `examples/n8n-ile-kopru.md`.
+
+## 10. Köprü kapısı
+
+Çekirdekteki `BridgeGate`, üç yüzeyi **ayrı ayrı** kapatır: köprü (`/bridge/*`), MCP (`/mcp`) ve gelen webhook (`/hook/*`). Kapalı yüzey **404** döner (bilinmeyen yolla aynı gövde, kimlik denetiminden önce); `/health` her zaman açıktır.
+
+| Env | Yüzey |
+|---|---|
+| `BRIDGE_ENABLED` | `/bridge/*` |
+| `MCP_ENABLED` | `/mcp` |
+| `HOOKS_ENABLED` | `/hook/*` |
+
+```sh
+python -m stack_kit gate status
+python -m stack_kit gate disable mcp            # bridge | mcp | hook | all
+python -m stack_kit gate enable all
+python -m stack_kit gate rotate                 # yeni köprü token'ı, YALNIZ BİR KEZ yazdırılır
+python -m stack_kit gate rotate hook-secret
+python -m stack_kit gate revoke token           # token | hook-secret
+```
+
+Başlangıç değeri: env, sonra kalıcı durum (`DATA_DIR/bridge-gate.json`, izin 600), sonra varsayılan (hepsi açık). Kapı token'ı yalnız özet olarak saklanır ve bir kez gösterilir; env `BRIDGE_TOKEN` ayrıca geçerlidir. `disable mcp` sonrası `/mcp` 404, `/bridge/manifest` 200 döndüğü bir stack'te denendi. Kullanmadığın yüzeyi kapat; model için bkz. [GUVENLIK.md](GUVENLIK.md#5-köprü-kapısı-bridgegate). Panelden yönetim isteğe bağlıdır: [PANEL-ISTEGE-BAGLI.md](PANEL-ISTEGE-BAGLI.md).

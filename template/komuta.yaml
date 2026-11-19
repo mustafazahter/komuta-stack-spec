@@ -84,6 +84,7 @@ services:
       #   - name: BRIDGE_ORNEK_TOKEN
       #     sensitive: true
       #     valueFrom: {secret: ornek-bridge-token}      # secrets altında source: prompt
+      # Kullanmadığın köprü yüzeyini kapat (kapalı yüzey 404 döner): BRIDGE_ENABLED, MCP_ENABLED, HOOKS_ENABLED = "false"
       # Giden webhook: WEBHOOKS_OUT_URL (value) + WEBHOOKS_OUT_SECRET (secret); çoklu için _2 .. _9
     storage:
       - name: <servis-adi>-data   # bu disk yalnız bu servise aittir

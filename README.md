@@ -85,7 +85,8 @@ komuta-stack-spec/
 | [`docs/STACK-NEDIR.md`](docs/STACK-NEDIR.md) | tanım ve fikir |
 | [`docs/ANATOMI.md`](docs/ANATOMI.md) | zorunlu/önerilen dosyalar |
 | [`docs/KOMUTA-YAML.md`](docs/KOMUTA-YAML.md) | alan alan rehber + hata tablosu |
-| [`docs/GUVENLIK.md`](docs/GUVENLIK.md) | sır kuralları, onay, güvenli varsayılanlar |
+| [`docs/GUVENLIK.md`](docs/GUVENLIK.md) | sır kuralları, onay, erişim modeli, köprü kapısı |
+| [`docs/PANEL-ISTEGE-BAGLI.md`](docs/PANEL-ISTEGE-BAGLI.md) | isteğe bağlı yönetim paneli (komuta-stack-ui) |
 | [`docs/KOPRU-SOZLESMESI.md`](docs/KOPRU-SOZLESMESI.md) | stack'leri bağlayan HTTP/MCP sözleşmesi |
 | [`docs/PROJENI-UYARLA.md`](docs/PROJENI-UYARLA.md) | mevcut projeyi adım adım stack'e çevirme |
 | [`docs/YAYIN-KONTROL-LISTESI.md`](docs/YAYIN-KONTROL-LISTESI.md) | public yapmadan önce |
@@ -126,6 +127,6 @@ Tam kurallar: [docs/GUVENLIK.md](docs/GUVENLIK.md).
 
 ## Belgeler
 
-[Stack nedir](docs/STACK-NEDIR.md) · [Anatomi](docs/ANATOMI.md) · [komuta.yaml](docs/KOMUTA-YAML.md) · [Güvenlik](docs/GUVENLIK.md) · [README standardı](docs/README-STANDARDI.md) · [Köprü](docs/KOPRU-SOZLESMESI.md) · [Projeni uyarla](docs/PROJENI-UYARLA.md) · [MCP ile kurulum](docs/MCP-ILE-KURULUM.md) · [Yayın kontrol listesi](docs/YAYIN-KONTROL-LISTESI.md) · [Topluluk/video](docs/TOPLULUK-VIDEO.md) · [Katkı](docs/KATKI.md) · [SSS](docs/SSS.md)
+[Stack nedir](docs/STACK-NEDIR.md) · [Anatomi](docs/ANATOMI.md) · [komuta.yaml](docs/KOMUTA-YAML.md) · [Güvenlik](docs/GUVENLIK.md) · [README standardı](docs/README-STANDARDI.md) · [Köprü](docs/KOPRU-SOZLESMESI.md) · [Projeni uyarla](docs/PROJENI-UYARLA.md) · [İsteğe bağlı panel](docs/PANEL-ISTEGE-BAGLI.md) · [MCP ile kurulum](docs/MCP-ILE-KURULUM.md) · [Yayın kontrol listesi](docs/YAYIN-KONTROL-LISTESI.md) · [Topluluk/video](docs/TOPLULUK-VIDEO.md) · [Katkı](docs/KATKI.md) · [SSS](docs/SSS.md)
 
 Lisans: [MIT](LICENSE).

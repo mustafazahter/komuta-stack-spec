@@ -10,7 +10,7 @@ DOCS = sorted((ROOT / "docs").glob("*.md"))
 SKILLS = ["convert-project-to-stack", "write-komuta-yaml", "release-checklist", "new-stack-from-template"]
 EXPECTED_DOCS = {
     "STACK-NEDIR", "ANATOMI", "KOMUTA-YAML", "GUVENLIK", "README-STANDARDI", "KOPRU-SOZLESMESI",
-    "PROJENI-UYARLA", "MCP-ILE-KURULUM", "YAYIN-KONTROL-LISTESI", "TOPLULUK-VIDEO", "KATKI", "SSS",
+    "PROJENI-UYARLA", "PANEL-ISTEGE-BAGLI", "MCP-ILE-KURULUM", "YAYIN-KONTROL-LISTESI", "TOPLULUK-VIDEO", "KATKI", "SSS",
 }
 
 

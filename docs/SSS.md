@@ -40,5 +40,14 @@ Komuta panelinden. Addon ve disk silmek veriyi siler; silmeden önce yedekle.
 **`komuta.yaml`'ım doğrulamada reddediliyor.**
 [KOMUTA-YAML.md](KOMUTA-YAML.md) hata tablosuna bak ve `python tools/validate_stack.py .` çalıştır.
 
+**Panel (yönetim arayüzü) şart mı?**
+Hayır. Çekirdek `stack_kit` panelsizdir; panel isteğe bağlı komuta-stack-ui paketidir. Ne zaman gerektiği ve nasıl eklendiği: [PANEL-ISTEGE-BAGLI.md](PANEL-ISTEGE-BAGLI.md).
+
+**`access.signIn: true` yazdım, n8n/MCP bağlanamıyor.**
+`signIn: true` tüm siteyi Komuta girişine kilitler, makineler kapıda kalır. Bkz. [GUVENLIK.md](GUVENLIK.md#4-erişim-ve-güvenlik-modeli).
+
+**Bu depodaki eksikleri Komuta ekibine nasıl iletiriz?**
+Topluluk stack'lerini Komuta'da denerken görülen eksikler ve öneriler ayrı bir belgededir: [KOMUTA-EKIBINE-NOTLAR.md](../../docs/KOMUTA-EKIBINE-NOTLAR.md) (komuta-stack monorepo'sunda `docs/`). Buraya kopyalanmadı; tek kaynak odur.
+
 **`validate_stack.py` Komuta doğrulamasının yerine geçer mi?**
 Hayır. Yerel bir ön denetimdir; sunucu doğrulaması ve plan aşaması son sözü söyler.

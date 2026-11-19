@@ -21,6 +21,7 @@
   docs/                           KURULUM, KOMUTLAR, GELISTIRICI, KOPRULER, SSS (TR) + EN özet
   scripts/                        setup.sh (sync-kit.sh kit reposundadır)
   stack_kit/                      komuta-stack-kit'ten vendor edilmiş köprü (elle düzenleme)
+  stack_ui/                       İSTEĞE BAĞLI yönetim paneli (komuta-stack-ui; bkz. PANEL-ISTEGE-BAGLI.md)
   .claude/skills/                 geliştirici becerileri
   CLAUDE.md  AGENTS.md            ajan kuralları
 ```

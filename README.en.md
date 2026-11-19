@@ -100,6 +100,6 @@ Full rules: [docs/GUVENLIK.md](docs/GUVENLIK.md).
 
 ## Docs
 
-[What is a stack](docs/STACK-NEDIR.md) · [Anatomy](docs/ANATOMI.md) · [komuta.yaml](docs/KOMUTA-YAML.md) · [Security](docs/GUVENLIK.md) · [README standard](docs/README-STANDARDI.md) · [Bridge](docs/KOPRU-SOZLESMESI.md) · [Convert your project](docs/PROJENI-UYARLA.md) · [Install via MCP](docs/MCP-ILE-KURULUM.md) · [Release checklist](docs/YAYIN-KONTROL-LISTESI.md) · [Community/video](docs/TOPLULUK-VIDEO.md) · [Contributing](docs/KATKI.md) · [FAQ](docs/SSS.md)
+[What is a stack](docs/STACK-NEDIR.md) · [Anatomy](docs/ANATOMI.md) · [komuta.yaml](docs/KOMUTA-YAML.md) · [Security](docs/GUVENLIK.md) · [README standard](docs/README-STANDARDI.md) · [Bridge](docs/KOPRU-SOZLESMESI.md) · [Convert your project](docs/PROJENI-UYARLA.md) · [Optional panel](docs/PANEL-ISTEGE-BAGLI.md) · [Install via MCP](docs/MCP-ILE-KURULUM.md) · [Release checklist](docs/YAYIN-KONTROL-LISTESI.md) · [Community/video](docs/TOPLULUK-VIDEO.md) · [Contributing](docs/KATKI.md) · [FAQ](docs/SSS.md)
 
 License: [MIT](LICENSE).

@@ -30,6 +30,10 @@ Her stack **README.md** (TR ana) ve **README.en.md** (EN ikinci) ile gelir. Ayn�
 - Kişisel değer, gerçek token, gerçek chat id yok.
 - Başlık sırası ve bölüm adları TR/EN'de eşleşir.
 
+## Komuta'ya geri bildirim
+
+README'de Komuta'dan kaynaklanan bir sınırı (örn. URL ile ön-doldurma yok, yol bazlı erişim kuralı manifestte yazılamıyor) "Bilinen sınırlar"da dürüstçe belirt. Komuta ekibine iletilen eksikler ve öneriler: [KOMUTA-EKIBINE-NOTLAR.md](../../docs/KOMUTA-EKIBINE-NOTLAR.md) (komuta-stack monorepo'sunda); belgeyi kopyalama, bağlantı ver.
+
 ## Doğrulayıcı
 
 `validate_stack.py` şunları denetler: iki README var mı, anahtar konular (TR: kurulum, komuta.yaml, güvenlik, geliştirici; EN: install, security) geçiyor mu, doldurulmamış `<YER-TUTUCU>` kalmış mı. Şablon: `template/README.md`.
