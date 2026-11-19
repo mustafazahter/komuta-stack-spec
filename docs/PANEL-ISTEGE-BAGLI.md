@@ -92,3 +92,9 @@ Yönetim paneli eskiden kit çekirdeğindeydi (`stack_kit.ui`); artık `stack_ui
 ## Kaynaklar
 
 komuta-stack-ui: `README.md`, `docs/UI.md`, `docs/SECURITY.md`, `docs/MIGRATION.md`. Erişim modelinin tamamı: [GUVENLIK.md](GUVENLIK.md#4-erişim-ve-güvenlik-modeli).
+
+## Dockerfile'a `stack_ui` kopyalamayı unutma (canlıda yaşandı)
+
+Paneli vendor ettiğinde `Dockerfile`'a `COPY stack_ui ./stack_ui` satırını da ekle (`stack_kit` gibi). Yerel testlerde repo kökü Python yoluna eklendiği için eksik satır görünmez, ama Komuta'daki imaj `ModuleNotFoundError: No module named 'stack_ui'` ile açılmaz ve yeni sürüm yayına alınamaz (eski sürüm çalışmaya devam eder). Her stack'e Dockerfile'ın vendor dizinlerini kopyaladığını denetleyen küçük bir test koy (`ai-bot/tests/test_dockerfile_vendor.py` örnek).
+
+*EN: When you vendor the panel, also `COPY stack_ui` in the Dockerfile. Local tests hide a missing line; the image then fails with ModuleNotFoundError on Komuta. Add a test that checks the Dockerfile copies every vendored directory.*
