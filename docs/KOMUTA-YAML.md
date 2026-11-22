@@ -246,16 +246,34 @@ network:
 
 ```yaml
 access:
-  signIn: true                    # Komuta girişi gerekir (TÜM site)
-  organization: false             # true (varsayılan) = kuruluştaki herkes; false = yalnız sen
-  allowIps: ["203.0.113.0/24"]    # yalnız bu genel adresler
+  signIn: false                   # false: site açık; true: Komuta girişi TÜM site için gerekir
+  forwardIdentity: true           # giriş yapanın kimliğini uygulamaya ilet
+  paths:                          # yalnız bu yollar Komuta girişi ister
+    - path: /ui
+      signIn: true
+  # organization: false           # true (varsayılan) = kuruluştaki herkes; false = yalnız sen
+  # allowIps: ["203.0.113.0/24"]  # yalnız bu genel adresler
 ```
 
 - Yalnız `network.public: true` servis için; job/cronjob'da yasak. `allowIps`: genel IPv4/IPv6 adresi veya host bitsiz CIDR; özel/loopback/dokümantasyon aralıkları reddedilir (`ACCESS_ALLOW_IP_NOT_PUBLIC`). `signIn` ve `allowIps` birlikte yazılırsa ikisi de gerekir.
+- **Yol bazlı koruma (önerilen).** `signIn: false` bırakıp `paths` ile yalnız panel yolunu kilitleyin; `/health`, `/bridge/`, `/mcp`, `/hook/`, `/channels/` gibi makine yolları açık kalır ve kendi token/imza korumasını taşır. Tüm site `signIn: true` iken yol girdisi gereksizdir (`ACCESS_PATH_REDUNDANT`). `organization` ve `forwardIdentity` sitede ya da bir yolda giriş ister.
+- `paths` veya `forwardIdentity` yazılmazsa onları konsol yönetir; ilk kez yazılan `paths`, konsoldaki farklı yol kurallarıyla `ACCESS_DRIFT` olarak reddedilir.
 - Bloğu hiç yazmamak koruma kararını konsola ve kuruluşun varsayılanına bırakır; `signIn: false` ve `allowIps` yok: servis açıkça herkese açık.
-- Yeni servis yaratırken koruma uygulanır; var olan servisi devralırken (Devral/Adopt) uygulanmaz, önce devral, sonraki sürümde yaz.
+- Yeni servis yaratırken koruma uygulanır; var olan servisi devralırken (Devral/Adopt) uygulanmaz, önce devral, sonraki sürümde yaz. Var olan serviste yalnız `access` değişikliği yerinde uygulanır.
 
-**Manifestte YALNIZ bu üç alan vardır.** Şunlar manifestte yoktur, yalnız konsoldan/MCP'den ayarlanır: yol kuralları (engellenen sayfalar, girişsiz açık yollar, yalnız seçili kişilere açık sayfalar), kimlik iletme (uygulamaya "kim girdi" bilgisi), kişi/kuruluş paylaşımları, makineler için servis token'ları, özel ağ izinleri.
+**Manifestte olmayanlar**, yalnız konsoldan/MCP'den ayarlanır: girişsiz açık yollar ve webhook imzaları, yalnız seçili kişilere açık sayfalar, kişi/kuruluş paylaşımları, makineler için servis token'ları, özel ağ izinleri.
+
+### 7.6.1 notes ve outputs
+
+```yaml
+notes: |
+  Panele servis adresinin sonuna /ui/ ekleyin.
+outputs:
+  - label: Panel
+    value: "{{services.web.url}}ui/"
+```
+
+Yayın başarıyla bitince konsol bunları "Kurulum notları" altında gösterir. Düz metin; sır koymayın. `notes` en çok 4000 karakter; `outputs` en çok 20 girdi (`label` ≤ 80, `value` ≤ 500). Yalnız `{{services.<ad>.url}}` ve `{{services.<ad>.host}}` yer tutucuları vardır; servis bu manifestte ve `network.public: true` olmalıdır.
 
 > **Dikkat: `signIn: true` TÜM siteyi kilitler.** n8n, MCP istemcisi (Claude Desktop), webhook gönderen siteler ve başka stack'ler kapıda kalır. Panel + makine yolu (`/bridge`, `/mcp`, `/hook`) olan servise yazma. Doğru model: yol bazlı kural (Komuta girişi yalnız panel yoluna; makine yolları kendi token/HMAC'iyle açık; konsol/MCP ile ayarlanır, **canlıda denenmedi**) veya uygulamanın kendi parolası. Telegram gibi dışarı doğru çalışan botlar bu korumadan etkilenmez. Tam model, makineleri bağlama yolları ve hangilerinin doğrulandığı: [GUVENLIK.md](GUVENLIK.md#4-erişim-ve-güvenlik-modeli).
 

@@ -321,6 +321,19 @@ def test_env_example_empty_and_changeme_ok(good_stack):
     assert "ENV_EXAMPLE_SECRET" not in codes(run(good_stack))
 
 
+def test_access_paths_forward_identity_notes_outputs_ok(good_stack):
+    edit(good_stack / "komuta.yaml", "services:\n",
+         "notes: |\n  Panele /ui ekleyin.\noutputs:\n  - label: Panel\n    value: \"{{services.x.url}}ui/\"\nservices:\n")
+    assert "NOTES_INVALID" not in codes(run(good_stack), "ERROR")
+    assert "OUTPUTS_INVALID" not in codes(run(good_stack), "ERROR")
+    assert "UNKNOWN_TOP_KEY" not in codes(run(good_stack), "ERROR")
+
+
+def test_outputs_must_be_a_list(good_stack):
+    edit(good_stack / "komuta.yaml", "services:\n", "outputs:\n  panel: x\nservices:\n")
+    assert "OUTPUTS_INVALID" in codes(run(good_stack), "ERROR")
+
+
 # ---------------------------------------------------------------- CLI
 
 def _cli(*args):

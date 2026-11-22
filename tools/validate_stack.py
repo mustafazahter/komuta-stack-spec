@@ -33,7 +33,7 @@ except ImportError:  # pragma: no cover
 ERROR, WARNING, INFO = "ERROR", "WARNING", "INFO"
 
 MAX_MANIFEST_BYTES = 1024 * 1024
-TOP_LEVEL_KEYS = {"version", "name", "target", "apply", "secrets", "addons", "uses", "services", "domains"}
+TOP_LEVEL_KEYS = {"version", "name", "target", "apply", "secrets", "addons", "uses", "services", "domains", "notes", "outputs"}
 TARGET_KEYS = {"project", "region", "envGroup", "deploymentTarget", "connections"}
 APPLY_KEYS = {"prune", "createMissingProject", "maxParallel", "adoptExisting", "failurePolicy", "adoptResources"}
 SERVICE_KEYS = {
@@ -47,7 +47,9 @@ PROBE_TYPES = {"httpGet", "tcpSocket", "exec"}
 PROBE_NAMES = {"readiness", "liveness", "startup"}
 ADDON_TYPES = {"postgres", "valkey", "rabbitmq"}
 ADDON_PROPERTIES = {"host", "port", "database", "user", "password", "connectionString", "caCert"}
-SERVICE_PROPERTIES = {"url", "host"}
+SERVICE_PROPERTIES = {"url", "host", "internalUrl", "internalHost"}
+INTERNAL_PROPERTIES = {"internalUrl", "internalHost"}
+ACCESS_KEYS = {"signIn", "organization", "allowIps", "forwardIdentity", "paths"}
 BATCH_FORBIDDEN = ("storage", "health", "ports", "rollout", "access")
 NAME_RE = re.compile(r"^[a-z][a-z0-9-]{1,38}[a-z0-9]$")
 
@@ -198,6 +200,16 @@ def check_manifest(doc: Any, fname: str, rep: Report, allow_placeholders: bool) 
         if key not in TOP_LEVEL_KEYS:
             hint = " (`stack:` sarmalayicisi yok; alanlar kokte duz yazilir)" if key == "stack" else ""
             rep.err("UNKNOWN_TOP_KEY", fname, key, f"taninmayan ust duzey alan `{key}`{hint}. Izinli: {', '.join(sorted(TOP_LEVEL_KEYS))}")
+
+    notes = doc.get("notes")
+    if notes is not None and (not isinstance(notes, str) or len(notes) > 4000):
+        rep.err("NOTES_INVALID", fname, "notes", "`notes` en cok 4000 karakterlik duz metin olmali")
+    outs = doc.get("outputs")
+    if outs is not None:
+        if not isinstance(outs, list) or len(outs) > 20 or not all(
+                isinstance(o, dict) and isinstance(o.get("label"), str) and isinstance(o.get("value"), str)
+                and len(o["label"]) <= 80 and len(o["value"]) <= 500 for o in outs):
+            rep.err("OUTPUTS_INVALID", fname, "outputs", "`outputs` en cok 20 girdili LISTE: `- label:` (<=80) + `value:` (<=500)")
 
     if doc.get("version") != 1 or isinstance(doc.get("version"), bool):
         rep.err("VERSION", fname, "version", "kokte duz `version: 1` (tam sayi) olmali")
@@ -473,6 +485,19 @@ def _check_service(svc: Any, idx: int, fname: str, rep: Report, secret_names: se
             rep.err("ACCESS_SHAPE", fname, f"{p}.access", "`access` bir harita olmali")
         elif not public:
             rep.err("ACCESS_NEEDS_PUBLIC", fname, f"{p}.access", "`access` yalniz `network.public: true` servis icin")
+        else:
+            for key in acc:
+                if key not in ACCESS_KEYS:
+                    rep.err("ACCESS_UNKNOWN_KEY", fname, f"{p}.access.{key}", f"taninmayan `access` alani; izinli: {', '.join(sorted(ACCESS_KEYS))}")
+            paths = acc.get("paths")
+            if paths is not None:
+                if not isinstance(paths, list) or not all(isinstance(x, dict) and isinstance(x.get("path"), str)
+                                                           and str(x.get("path")).startswith("/") for x in paths):
+                    rep.err("ACCESS_PATHS_SHAPE", fname, f"{p}.access.paths", "`paths` liste olmali: `- path: /ui` + `signIn: true`")
+                elif acc.get("signIn") is True:
+                    rep.err("ACCESS_PATH_REDUNDANT", fname, f"{p}.access.paths", "tum site `signIn: true` iken yol girdisi gereksiz")
+            if acc.get("forwardIdentity") is True and not (acc.get("signIn") is True or (isinstance(paths, list) and paths)):
+                rep.err("ACCESS_IDENTITY_NEEDS_SIGNIN", fname, f"{p}.access.forwardIdentity", "`forwardIdentity` icin sitede ya da bir yolda giris sart")
 
 
 def _check_replicas(rep_cfg: Any, batch: bool, fname: str, rep: Report, p: str) -> None:
@@ -567,14 +592,17 @@ def _check_value_from(e: dict, q: str, name: str, sensitive_name: bool, fname: s
             rep.err("VALUE_FROM_SHAPE", fname, f"{q}.valueFrom.service", "`valueFrom.service` {name, property} (baska Stack icin ayrica stack) tasimali")
             return
         if ref.get("property") not in SERVICE_PROPERTIES:
-            rep.err("SERVICE_PROPERTY", fname, f"{q}.valueFrom.service.property", "property `url` veya `host` olmali")
+            rep.err("SERVICE_PROPERTY", fname, f"{q}.valueFrom.service.property", "property `url`, `host`, `internalUrl` veya `internalHost` olmali")
         if "stack" not in ref:
             target = svc_by_name.get(ref["name"])
             if target is None:
                 rep.err("SERVICE_REFERENCE_NOT_FOUND", fname, f"{q}.valueFrom.service.name", f"`{ref['name']}` bu Stack'te yok (baska Stack ise `stack:` ekle)")
             else:
                 tnet = target.get("network")
-                if not (isinstance(tnet, dict) and tnet.get("public") is True):
+                if ref.get("property") in INTERNAL_PROPERTIES:
+                    if target.get("workload") in ("job", "cronjob"):
+                        rep.err("SERVICE_REFERENCE_NO_INTERNAL_ADDRESS", fname, f"{q}.valueFrom.service.name", f"`{ref['name']}` job/cronjob; ic adresi yok")
+                elif not (isinstance(tnet, dict) and tnet.get("public") is True):
                     rep.err("SERVICE_REFERENCE_NOT_PUBLIC", fname, f"{q}.valueFrom.service.name", f"`{ref['name']}` `network.public: true` degil; ozel servisin adresi literal `value` olarak yazilir")
         elif not isinstance(ref["stack"], str) or not ref["stack"]:
             rep.err("SERVICE_REFERENCE_STACK", fname, f"{q}.valueFrom.service.stack", "`stack` baska Stack'in ADI (metin) olmali")

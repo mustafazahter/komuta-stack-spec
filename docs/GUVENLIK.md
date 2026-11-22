@@ -68,7 +68,7 @@ MCP üzerinden her zaman iki adımdır. HTTP köprüde yetkili çağıran `confi
 
 ### Manifestte ne yazılır, ne yazılmaz
 
-`komuta.yaml` içine yalnız `access.signIn`, `access.organization`, `access.allowIps` yazılır (ayrıntı: [KOMUTA-YAML.md](KOMUTA-YAML.md#76-access)). Şunlar manifestte **yoktur**, yalnız Komuta konsolundan/MCP'den ayarlanır: yol kuralları, girişsiz açık yollar, kimlik iletme (kimin girdiğini uygulamaya bildirme), kişi paylaşımları, servis token'ları, özel ağ izinleri.
+`komuta.yaml` içine `access.signIn`, `access.organization`, `access.allowIps`, `access.forwardIdentity` ve yol bazlı `access.paths` (yalnız `signIn: true`) yazılır (ayrıntı: [KOMUTA-YAML.md](KOMUTA-YAML.md#76-access)). Şunlar manifestte **yoktur**, yalnız Komuta konsolundan/MCP'den ayarlanır: girişsiz açık yollar ve webhook imzaları, yalnız seçili kişilere açık sayfalar, kişi paylaşımları, servis token'ları, özel ağ izinleri.
 
 ### `signIn: true` tüm siteyi kilitler
 
