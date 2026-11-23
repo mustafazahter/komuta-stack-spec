@@ -8,7 +8,7 @@ Her stack **README.md** (TR ana) ve **README.en.md** (EN ikinci) ile gelir. Ayn�
 
 ## Zorunlu bölümler (sırayla)
 
-1. **Başlık bloğu** (ortalanmış): ad, tek cümlelik vaat, rozetler (Komuta Stack v1, MIT, dil bağlantısı). Gerekirse logo/afiş.
+1. **Başlık bloğu** (ortalanmış): ad, tek cümlelik vaat, rozetler (Komuta Stack, MIT, dil bağlantısı). Gerekirse logo/afiş.
 2. **İçindekiler**: bölümlere bağlantılar.
 3. **Nedir**: iki üç cümle + bir mermaid şeması.
 4. **Kurulum**: "5 dakikada" akışı. Dürüst anlatım: konsolda URL ile ön-doldurma yoktur; `komuta.yaml` içeriği yapıştırılır, plan onaylanır.

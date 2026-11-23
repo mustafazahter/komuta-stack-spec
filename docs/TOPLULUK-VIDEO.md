@@ -66,7 +66,7 @@ Videonun sonunda ve açıklamada şunu söyle:
 
 > "Kendi projen için de böyle bir stack yapabilirsin: `komuta-stack-spec` şablonunu kopyala, `komuta.yaml`'ı doldur, `validate_stack.py` ile denetle, repoyu paylaş. Yaptığın stack'i bize göster."
 
-Topluluk önerileri: repo konularına `komuta-stack` ekle; README'ye "Komuta Stack v1" rozeti koy; video bağlantısını README'nin başına ekle.
+Topluluk önerileri: repo konularına `komuta-stack` ekle; README'ye "Komuta Stack" rozeti koy; video bağlantısını README'nin başına ekle.
 
 ## Dürüstlük kuralları
 

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Komuta Stack v1" src="https://img.shields.io/badge/Komuta%20Stack-v1-096FF5?style=flat-square">
+  <img alt="Komuta Stack" src="https://img.shields.io/badge/Komuta%20Stack-096FF5?style=flat-square">
   <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-16162E?style=flat-square">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-16162E?style=flat-square">
   <a href="README.md"><img alt="Türkçe" src="https://img.shields.io/badge/README-T%C3%BCrk%C3%A7e-555?style=flat-square"></a>
