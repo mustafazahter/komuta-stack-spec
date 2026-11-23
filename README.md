@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Komuta Stack Spec" width="760">
+  <img src="assets/komuta-stack-banner.svg" alt="Komuta Stack" width="100%">
 </p>
 
 <h1 align="center">komuta-stack-spec</h1>
