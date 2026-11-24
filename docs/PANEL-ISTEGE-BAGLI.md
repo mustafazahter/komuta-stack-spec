@@ -79,7 +79,7 @@ Telegram gibi **dışarı doğru** çalışan botların paneli şart değildir; 
 
 Parola modunda `UI_PASSWORD` yoksa servis açılışta günlüğe **bir kez** bir kurulum kodu yazar (`Kurulum kodu / setup code ...`). Komuta'da: konsol → servis → **Loglar**. Kod tek kullanımlıktır ve her yeniden başlatmada değişir; `/ui/setup`'ta bu kodla parolanı belirle. Linki ilk bulan biri paneli ele geçirmesin diye kodu yalnız servisin günlüğünü görebilen (Komuta hesabın) bilir. Kodu kullandıktan sonra hemen parolanı belirle. İstersen kendi kodunu `UI_SETUP_CODE` ile ver (günlüğe yazılmaz).
 
-Parolayı unuttun: servisi durdur, `DATA_DIR/ui-auth.json` dosyasını sil, başlat; günlükte yeni kod çıkar.
+Parolayı unuttun: giriş sayfasındaki **Parolamı unuttum** (`/ui/reset`) servis günlüğüne tek kullanımlık bir sıfırlama kodu yazar; kodu ve yeni parolayı gir, eski oturumlar kapanır.
 
 ## Korumayı kapatma (önerilmez)
 
