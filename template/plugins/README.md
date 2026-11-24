@@ -1,9 +1,8 @@
 # plugins/
 
-> EN: Drop `*.py` files here; stack_kit loads each at startup. Use `@tool` from `stack_kit`.
-> Anything with side effects must use `confirm=True`.
+Drop `*.py` files here; stack_kit loads each at startup (those starting with `_` are skipped). Copy `ornek.py` and
+write your own tool with `from stack_kit import tool`. Anything with side effects must use `confirm=True`.
+New plugin template: `python -m stack_kit new-plugin <name>`. If one plugin fails the others keep loading;
+the error shows up as `plugin_errors` in `GET /bridge/manifest`.
 
-Bu klasördeki her `*.py` dosyası açılışta yüklenir (`_` ile başlayanlar hariç). `ornek.py` kopyala,
-`from stack_kit import tool` ile kendi aracını yaz. Yan etkisi olan araçlar `confirm=True` olmalı.
-Yeni plugin şablonu: `python -m stack_kit new-plugin <ad>`. Bir plugin hata verirse diğerleri yüklenmeye devam eder;
-hata `GET /bridge/manifest` içinde `plugin_errors` olarak görünür.
+This folder belongs to the optional komuta-stack-kit; a stack without the kit does not need it.

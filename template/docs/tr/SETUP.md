@@ -1,8 +1,6 @@
-# Kurulum
+[English](../SETUP.md) · Türkçe
 
-> EN: Install steps for <STACK-NAME>. Paste komuta.yaml into the console, review the plan, publish.
-> Local run: copy .env.example to .env, `docker compose up --build`.
-> Fill the <...> markers before use.
+# Kurulum
 
 ## Komuta'ya kurulum
 

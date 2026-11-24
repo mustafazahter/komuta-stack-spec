@@ -1,68 +1,66 @@
-# n8n ile köprü
+# Bridge with n8n
 
-> EN: Connect a stack to n8n in both directions: n8n calls stack tools over the bridge (HTTP Request node),
-> and the stack pushes signed events to an n8n Webhook node (WEBHOOKS_OUT). Secrets are passed as
-> separate parts (WEBHOOKS_OUT_URL + WEBHOOKS_OUT_SECRET) that stack_kit reads directly.
+Connect a stack to n8n in both directions: n8n calls stack tools over the bridge (HTTP Request node), and the stack pushes signed events to an n8n Webhook node (`WEBHOOKS_OUT`). Secrets are passed as separate parts (`WEBHOOKS_OUT_URL` + `WEBHOOKS_OUT_SECRET`) that the stack reads directly (with the optional `stack_kit`, or with your own code that follows the contract).
 
-İki yön de aynı köprü sözleşmesini kullanır ([docs/KOPRU-SOZLESMESI.md](../docs/KOPRU-SOZLESMESI.md)).
+Both directions use the same bridge contract ([docs/BRIDGE-CONTRACT.md](../docs/BRIDGE-CONTRACT.md)).
 
 ```mermaid
 flowchart LR
-  N[n8n] -->|HTTP Request: /bridge/call/ad| S[Stack]
-  S -->|WEBHOOKS_OUT: imzalı POST| W[n8n Webhook node]
+  N[n8n] -->|HTTP Request: /bridge/call/name| S[Stack]
+  S -->|WEBHOOKS_OUT: signed POST| W[n8n Webhook node]
 ```
 
-## Yön 1: n8n stack'in aracını çağırır
+## Direction 1: n8n calls a stack tool
 
-1. n8n'de **HTTP Request** node'u ekle.
-2. Method `POST`, URL `https://<stack-adresi>/bridge/call/<arac-adi>` (ör. `.../bridge/call/mt5.price`).
-3. Authentication: **Header Auth**; ad `Authorization`, değer `Bearer <BRIDGE_TOKEN>`. Token'ı n8n credential'ına koy, workflow JSON'una düz yazma.
+1. Add an **HTTP Request** node in n8n.
+2. Method `POST`, URL `https://<stack-address>/bridge/call/<tool-name>` (e.g. `.../bridge/call/mt5.price`).
+3. Authentication: **Header Auth**; name `Authorization`, value `Bearer <BRIDGE_TOKEN>`. Put the token in an n8n credential, do not write it in plain text into the workflow JSON.
 4. Body (JSON): `{"args": {"symbol": "XAUUSD"}}`.
-5. `confirm=True` araçlarda yanıt `needs_confirmation: true` döner: onay için bir kişiye/Telegram'a sor, onaylanırsa **aynı argümanlar + `confirm_id`** ile ikinci bir HTTP Request gönder. Onayı otomatik atlama; para hareketi araçlarını n8n'den onaysız çalıştırma.
+5. For `confirm=True` tools the response returns `needs_confirmation: true`: ask a person/Telegram for approval and, if approved, send a second HTTP Request with **the same arguments + `confirm_id`**. Do not skip the confirmation automatically; do not run money-moving tools from n8n without confirmation.
 
-Yetkili çağıran tek adımda `"confirmed": true` gönderebilir; bunu yalnız bilinçli ve güvenli akışlarda kullan.
+An authorized caller can send `"confirmed": true` in a single step; use this only in deliberate and safe flows.
 
-## Yön 2: stack olayı n8n'e gönderir
+## Direction 2: the stack sends an event to n8n
 
-1. n8n'de **Webhook** node'u ekle (HTTP Method `POST`, bir yol seç, **Production URL**'yi al).
-2. Stack'in `komuta.yaml` dosyasında iki parçayı ver:
+1. Add a **Webhook** node in n8n (HTTP Method `POST`, pick a path, get the **Production URL**).
+2. In the stack's `komuta.yaml` provide the two parts:
 
 ```yaml
 secrets:
   - name: n8n-webhook-secret
-    source: prompt            # n8n tarafında kullanacağın imza sırrı
+    source: prompt            # the signing secret you will use on the n8n side
     required: true
 services:
-  - name: <servis-adi>
+  - name: <service-name>
     # ...
     env:
       - name: WEBHOOKS_OUT_URL
-        value: https://<n8n-adresin>/webhook/<yol>
+        value: https://<your-n8n-address>/webhook/<path>
       - name: WEBHOOKS_OUT_SECRET
         sensitive: true
         valueFrom:
           secret: n8n-webhook-secret
 ```
 
-stack_kit bu iki parçayı doğrudan okur (`WEBHOOKS_OUT_URL` + `WEBHOOKS_OUT_SECRET`; birden çok hedef için `_2` .. `_9`). Komuta env değerlerini birleştirmediği için `WEBHOOKS_OUT="url|secret"` biçimini manifestte yazma.
+stack_kit reads these two parts directly (`WEBHOOKS_OUT_URL` + `WEBHOOKS_OUT_SECRET`; `_2` .. `_9` for several targets). Because Komuta does not concatenate env values, do not write the `WEBHOOKS_OUT="url|secret"` form in the manifest.
 
-3. n8n'de Webhook'tan sonra bir **Code** node'u ile imzayı doğrula:
+3. In n8n, after the Webhook, verify the signature with a **Code** node:
 
 ```js
 const crypto = require('crypto');
-const secret = $env.WEBHOOK_SECRET;   // n8n'e ortam değişkeni olarak ver; workflow'a yazma
+const secret = $env.WEBHOOK_SECRET;   // give it to n8n as an environment variable; do not write it into the workflow
 const h = $input.first().json.headers;
 const ts = h['x-stack-timestamp'];
-const body = JSON.stringify($input.first().json.body);   // ham gövdeyle aynı olmalı
+const body = JSON.stringify($input.first().json.body);   // must be identical to the raw body
 const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(ts + '.' + body).digest('hex');
-if (expected !== h['x-stack-signature']) throw new Error('imza geçersiz');
+if (expected !== h['x-stack-signature']) throw new Error('invalid signature');
 return $input.all();
 ```
 
-> Dikkat: imza **ham gövde** üzerinden hesaplanır. n8n gövdeyi ayrıştırıp yeniden serileştirirse bayt düzeni değişebilir; böyle olursa Webhook node'unda "Raw Body" seçeneğini aç ve ham metni kullan. Bu adım kendi n8n sürümünde denenmelidir (bu depoda canlı n8n ile denenmedi).
+> Warning: the signature is computed over the **raw body**. If n8n parses the body and serializes it again, the byte order can change; if that happens, turn on the "Raw Body" option on the Webhook node and use the raw text. This step must be tried in your own n8n version (it was not tried with a live n8n in this repo).
 
-Header adları: `X-Stack-Event`, `X-Stack-Timestamp`, `X-Stack-Signature`.
+Header names: `X-Stack-Event`, `X-Stack-Timestamp`, `X-Stack-Signature`.
 
-## n8n'i de Komuta'da çalıştırıyorsan
+## If you also run n8n on Komuta
 
-n8n'in kendi Stack'i varsa (public servis) servisin adresi yayından sonra panelde görünür. `WEBHOOKS_OUT_URL` **tam** webhook adresi olmalıdır (yol dahil); Komuta env değerlerini birleştirmediği için `valueFrom.service` adresi (`url`) ile `/webhook/<yol>` eklenemez. Bu yüzden n8n'in yayınlanmış adresini ve webhook yolunu elle birleştirip `value:` olarak yaz. (`valueFrom.service.stack` yine `BRIDGE_<AD>_URL` gibi **yalnız adres** isteyen değişkenler içindir.)
+If n8n has its own Stack (a public service), the service's address appears in the console after release. `WEBHOOKS_OUT_URL` must be the **full** webhook address (path included); because Komuta does not concatenate env values, `/webhook/<path>` cannot be appended to the `valueFrom.service` address (`url`). So combine n8n's published address and the webhook path by hand and write it as `value:`. (`valueFrom.service.stack` is still only for variables that want **just an address**, like `BRIDGE_<NAME>_URL`.)

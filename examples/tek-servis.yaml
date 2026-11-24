@@ -51,7 +51,7 @@ services:
     network:
       public: true
     # Servisi Komuta girişinin arkasına almak istersen (TÜM siteyi kilitler; webhook,
-    # n8n, MCP istemcisi gibi makine yolu olan servislerde KULLANMA; bkz. docs/GUVENLIK.md):
+    # n8n, MCP istemcisi gibi makine yolu olan servislerde KULLANMA; bkz. docs/SECURITY.md):
     # access:
     #   signIn: true
     env:

@@ -1,10 +1,8 @@
+[English](../OPTIONAL-PANEL.md) · Türkçe
+
 # İsteğe bağlı yönetim paneli (komuta-stack-ui)
 
-> EN: The stack core (stack_kit) has no web panel. A separate, optional package, komuta-stack-ui (stack_ui), adds an admin UI at /ui:
-> sign-in (password with first-run setup code, or Komuta identity), settings, write-only secrets, bridge gate page.
-> Add it only if humans must configure the stack in a browser; add it with sync-ui.sh and mount_ui.
-
-Stack çekirdeği (`stack_kit`) **panelsizdir**: araçlar, köprü, MCP, webhook ve Telegram vardır; HTML/CSS/JS, parola veya oturum yoktur. Tarayıcıdan ayar yapmak isteyen stack'ler ayrı ve isteğe bağlı paketi ekler: **komuta-stack-ui** (`stack_ui`, repo klasörü `stack-ui/`). `stack_ui`, `stack_kit`'e bağımlıdır; tersi yoktur. `template/` bu yüzden panelsiz gelir.
+Stack çekirdeği (`stack_kit`) **panelsizdir**: araçlar, köprü, MCP, webhook ve Telegram vardır; HTML/CSS/JS, parola veya oturum yoktur. Tarayıcıdan ayar yapmak isteyen stack'ler ayrı ve isteğe bağlı paketi ekler: **komuta-stack-ui** (`stack_ui`, repo klasörü `stack-ui/`). `stack_ui`, `stack_kit`'e bağımlıdır; tersi yoktur. `template/` bu yüzden panelsiz gelir. (Kit'in kendisi de isteğe bağlıdır, bkz. [Kit şart mı? Hayır.](WHAT-IS-A-STACK.md#kit-şart-mı-hayır).)
 
 ## Ne işe yarar
 
@@ -62,7 +60,7 @@ Telegram gibi **dışarı doğru** çalışan botların paneli şart değildir; 
 | Mod | Ne zaman |
 |---|---|
 | `password` | Uygulamanın kendi parolası. `UI_PASSWORD` yoksa **ilk kurulum**. Önerilen başlangıç. |
-| `komuta` | Komuta girişiyle korunan yayın (konsolda kimlik iletme gerekir, bkz. [GUVENLIK.md](GUVENLIK.md#4-erişim-ve-güvenlik-modeli)) |
+| `komuta` | Komuta girişiyle korunan yayın (konsolda kimlik iletme gerekir, bkz. [SECURITY.md](SECURITY.md#4-erişim-ve-güvenlik-modeli)) |
 | `auto` | Geçerli Komuta kimliği varsa o, yoksa parola |
 | `off` | Yalnız yerel deneme; `UI_ALLOW_INSECURE=1` ister |
 
@@ -91,7 +89,7 @@ Yönetim paneli eskiden kit çekirdeğindeydi (`stack_kit.ui`); artık `stack_ui
 
 ## Kaynaklar
 
-komuta-stack-ui: `README.md`, `docs/UI.md`, `docs/SECURITY.md`, `docs/MIGRATION.md`. Erişim modelinin tamamı: [GUVENLIK.md](GUVENLIK.md#4-erişim-ve-güvenlik-modeli).
+komuta-stack-ui: `README.md`, `docs/UI.md`, `docs/SECURITY.md`, `docs/MIGRATION.md`. Erişim modelinin tamamı: [SECURITY.md](SECURITY.md#4-erişim-ve-güvenlik-modeli).
 
 ## Dockerfile'a `stack_ui` kopyalamayı unutma (canlıda yaşandı)
 

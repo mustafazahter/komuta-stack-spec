@@ -1,25 +1,24 @@
-# Yayın kontrol listesi
+[English](../RELEASE-CHECKLIST.md) · Türkçe
 
-> EN: Checklist to run before making a stack repo public: validator clean, no secrets in history.
-> README claims verified, private test deployment healthy.
-> License present and known limits written down honestly.
+# Yayın kontrol listesi
 
 Repoyu public yapmadan önce sırayla işaretle. Kutu işaretlemeden önce komutu **gerçekten çalıştır**.
 
 ## Dosyalar
-- [ ] `README.md` (TR ana) ve `README.en.md` var, aynı yapı ([README-STANDARDI.md](README-STANDARDI.md))
+- [ ] `README.md` (EN) ve `README.tr.md` (TR) var, aynı yapı, ikisinin başında dil geçiş bağlantıları ([README-STANDARD.md](README-STANDARD.md))
+- [ ] Belgeler `docs/` içinde İngilizce, Türkçe çevirileri `docs/tr/` içinde (stack'in belgesi varsa); ajan dosyaları (`CLAUDE.md`, `AGENTS.md`, beceriler) yalnız İngilizce
 - [ ] `LICENSE` (MIT) sahibi/yılı doğru
-- [ ] `komuta.yaml`, `Dockerfile`, `.env.example`, `docker-compose.yml`, `plugins/` (örnek + README), `tests/`, `docs/`
+- [ ] `komuta.yaml`, `Dockerfile`, `.env.example` (zorunlu); `docker-compose.yml`, `plugins/` (örnek + README, isteğe bağlı kit kullanıyorsan), `tests/`, `docs/` (önerilen)
 - [ ] `.gitignore` `.env`'i kapsıyor
 
 ## Doğrulama
-- [ ] `python tools/validate_stack.py .` → `GECTI`, 0 hata
+- [ ] `python tools/validate_stack.py .` → `GECTI`, 0 hata (eski `README.en.md` düzeni hata değil, taşıma adımlarını söyleyen bir uyarı verir)
 - [ ] `python tools/validate_stack.py . --strict` → uyarı da yok (veya her uyarının gerekçesi README'de)
 - [ ] Yer tutucu (`<...>`) kalmadı (README ve `.env.example` dahil), yalnız kullanıcının dolduracağı `komuta.yaml` alanları bilinçli yer tutucu
 - [ ] Testler yeşil (`python -m pytest -q`)
 - [ ] `komuta.yaml` ve `examples/*.yaml` Komuta MCP doğrulamasından geçti (yer tutucular gerçek değerle değiştirilerek)
 
-## Güvenlik ([GUVENLIK.md](GUVENLIK.md))
+## Güvenlik ([SECURITY.md](SECURITY.md))
 - [ ] Çalışma ağacında sır yok; **git geçmişinde de yok** (`git log -p` çıktısı token, secret, password için tarandı)
 - [ ] Chat id, e-posta, hesap numarası gibi kişisel değer yok
 - [ ] Hassas adlı env'lerde inline değer yok
@@ -40,4 +39,4 @@ Repoyu public yapmadan önce sırayla işaretle. Kutu işaretlemeden önce komut
 ## Yayın
 - [ ] Repo public yapıldı
 - [ ] Açıklama + konular (topics): `komuta`, `komuta-stack`
-- [ ] Video/anlatım hazırsa [TOPLULUK-VIDEO.md](TOPLULUK-VIDEO.md)
+- [ ] Video/anlatım hazırsa [COMMUNITY-VIDEO.md](COMMUNITY-VIDEO.md)

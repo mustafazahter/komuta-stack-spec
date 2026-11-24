@@ -1,22 +1,22 @@
 ---
 name: convert-project-to-stack
-description: Convert an existing project into a Komuta stack (Dockerfile, health endpoint, env/secret split, komuta.yaml, plugins/, READMEs). Use for "projeyi stack'e çevir", "convert this project to a stack".
+description: Convert an existing project into a Komuta stack (Dockerfile, health endpoint, env/secret split, komuta.yaml, README.md + README.tr.md, optionally the komuta-stack-kit). Use for "convert this project to a stack".
 ---
 
 # convert-project-to-stack
 
-Tek iş: var olan bir projeyi `docs/PROJENI-UYARLA.md` adımlarıyla stack yapısına getir.
+One job: bring an existing project into the stack structure by following `docs/ADAPT-YOUR-PROJECT.md`.
 
-1. Önce oku: `docs/PROJENI-UYARLA.md`, `docs/KOMUTA-YAML.md`, `docs/GUVENLIK.md`.
-2. Şekli seç (`examples/` altındaki en yakın manifest: `tek-servis.yaml`, `servis-postgres.yaml`, `web-worker.yaml`, `cron-job.yaml`).
-3. Projeye ekle: `Dockerfile` (yalnız linux/amd64, kaynaktan build), `GET /health`, `.env.example` (sırlar boş), `komuta.yaml`, `plugins/` (+ `ornek.py`, `README.md`), `README.md` + `README.en.md`, `LICENSE`. Şablon dosyaları `template/` altındadır.
-4. Her env değişkenini sınıflandır: düz ayar (`value`), üretilebilen sır (`secrets: generate`), dışarıdan sır (`secrets: prompt`), addon değeri (`valueFrom.addon`). Hassas adlara (`...TOKEN`, `...API_KEY`, `...SECRET`, `...PASSWORD`) inline değer yazma.
-5. Hazır imaj gerekiyorsa uydurma sarmalayıcı yazma; kısıtı README "Bilinen sınırlar"a yaz.
-6. Doğrula:
+1. Read first: `docs/ADAPT-YOUR-PROJECT.md`, `docs/KOMUTA-YAML.md`, `docs/SECURITY.md`, and `docs/WHAT-IS-A-STACK.md` (the kit is optional).
+2. Pick the shape (the closest manifest under `examples/`: `tek-servis.yaml`, `servis-postgres.yaml`, `web-worker.yaml`, `cron-job.yaml`).
+3. Add to the project: `Dockerfile` (linux/amd64 only, built from source), `GET /health`, `.env.example` (empty secrets), `komuta.yaml`, `README.md` (English) + `README.tr.md` (Turkish), `LICENSE`. Only `komuta.yaml` + `Dockerfile` are needed for a valid stack. Add `plugins/` (+ `ornek.py`, `README.md`) and the vendored `stack_kit/` only if the project wants tools, bridges, MCP or the confirm flow. The template files are under `template/`.
+4. Classify every env variable: plain setting (`value`), generated secret (`secrets: generate`), external secret (`secrets: prompt`), addon value (`valueFrom.addon`). Never write an inline value on sensitive names (`...TOKEN`, `...API_KEY`, `...SECRET`, `...PASSWORD`).
+5. If a prebuilt image is needed, do not write a fake wrapper; write the limit under the README's "Known limits".
+6. Validate:
    ```sh
-   python tools/validate_stack.py <proje-dizini> --allow-placeholders
+   python tools/validate_stack.py <project-dir> --allow-placeholders
    ```
-   Hata kodları için `docs/KOMUTA-YAML.md` bölüm 9.
-7. Yayın öncesi `release-checklist` becerisini çalıştır.
+   For error codes see `docs/KOMUTA-YAML.md` section 9.
+7. Before release run the `release-checklist` skill.
 
-Kural: kullanıcının gerçek değerlerini (token, chat id, e-posta, hesap) repoya kopyalama.
+Rule: do not copy the user's real values (token, chat id, email, account) into the repo.

@@ -5,6 +5,10 @@ EN: Offline pre-flight checker for a Komuta stack directory or a single
 komuta.yaml. It checks required files, manifest shape and rules, placeholders
 and secret leaks. It does NOT replace the server-side `komuta_validate_stack`
 (Komuta MCP) or the console plan step; it catches the common mistakes early.
+The komuta-stack-kit (stack_kit/, plugins/) is OPTIONAL and its structure is never checked
+(the secret scan still reads every file). A stack is deployable with komuta.yaml +
+Dockerfile; this validator also expects README.md (English), README.tr.md (Turkish),
+LICENSE and .env.example.
 
 Kullanim:
     python tools/validate_stack.py <dizin|dosya.yaml> [--allow-placeholders]
@@ -689,15 +693,14 @@ def _check_domains(domains: list, fname: str, rep: Report, svc_by_name: dict[str
 # --------------------------------------------------------------------------- repo-level checks
 
 REQUIRED_FILES = [
-    ("README.md", "TR ana README"),
-    ("README.en.md", "EN README"),
+    ("README.md", "EN ana README"),
+    ("README.tr.md", "TR README (README.md'nin Turkce cevirisi)"),
     ("komuta.yaml", "Komuta manifest"),
     ("LICENSE", "lisans"),
     (".env.example", "ornek ortam degiskenleri (gercek deger olmadan)"),
 ]
 RECOMMENDED = [
     ("docker-compose.yml", "yerel calistirma"),
-    ("plugins", "gelistirici arac klasoru"),
     ("tests", "testler"),
     ("docs", "belgeler"),
     (".gitignore", ".env'i git disinda tutar"),
@@ -711,10 +714,39 @@ def _fold(s: str) -> str:
     return s.translate(table).lower()
 
 
+LEGACY_README = "README.en.md"
+LEGACY_HELP = (
+    "eski README duzeni (README.md = TR, README.en.md = EN). Tasi: `git mv README.md README.tr.md`, "
+    "`git mv README.en.md README.md`, iki dosyanin basindaki dil gecis baglantilarini birbirine cevir "
+    "(bkz. docs/README-STANDARD.md)"
+)
+
+
+def _is_legacy_layout(root: Path) -> bool:
+    """Eski duzen: README.en.md var, README.tr.md yok VE README.md hala eski (TR) README: onun basindaki
+    dil gecisi README.en.md'ye baglanir. README.md zaten Ingilizce ise (yarim tasima) eski duzen sayilmaz:
+    README.tr.md eksik hatasi verilir ve kalan README.en.md ayrica uyarilir."""
+    if not (root / LEGACY_README).exists() or (root / "README.tr.md").exists():
+        return False
+    readme = root / "README.md"
+    if not readme.exists():
+        return True
+    head = "\n".join(readme.read_text(encoding="utf-8", errors="replace").splitlines()[:40])
+    return LEGACY_README in head
+
+
 def check_dir(root: Path, rep: Report, allow_placeholders: bool, secret_scan: bool) -> None:
+    legacy = _is_legacy_layout(root)
     for fn, desc in REQUIRED_FILES:
+        if legacy and fn == "README.tr.md":
+            continue  # eski duzende hata degil; asagida tasima uyarisi verilir
         if not (root / fn).exists():
             rep.err("FILE_MISSING", fn, "", f"zorunlu dosya yok ({desc})")
+    if legacy:
+        rep.warn("README_LEGACY_LAYOUT", LEGACY_README, "", LEGACY_HELP)
+    elif (root / LEGACY_README).exists():
+        rep.warn("README_LEGACY_FILE", LEGACY_README, "",
+                 "README.en.md artik kullanilmiyor (README.md Ingilizce, README.tr.md Turkce); icerigi README.md'ye tasi ve dosyayi sil")
     for fn, desc in RECOMMENDED:
         if not (root / fn).exists():
             rep.warn("FILE_RECOMMENDED", fn, "", f"onerilen dosya/klasor yok ({desc})")
@@ -789,7 +821,14 @@ def _check_env_example(path: Path, rep: Report, allow_placeholders: bool) -> Non
 
 
 def _check_readmes(root: Path, rep: Report, allow_placeholders: bool) -> None:
-    for fn, topics in (("README.md", README_TOPICS_TR), ("README.en.md", README_TOPICS_EN)):
+    legacy = _is_legacy_layout(root)
+    if legacy:
+        # eski duzen: README.md Turkce, README.en.md Ingilizce
+        pairs = (("README.md", README_TOPICS_TR), (LEGACY_README, README_TOPICS_EN))
+    else:
+        # yeni duzen: README.md Ingilizce, README.tr.md Turkce
+        pairs = (("README.md", README_TOPICS_EN), ("README.tr.md", README_TOPICS_TR))
+    for fn, topics in pairs:
         f = root / fn
         if not f.exists():
             continue
@@ -799,12 +838,25 @@ def _check_readmes(root: Path, rep: Report, allow_placeholders: bool) -> None:
         folded = _fold(text)
         for needle, label in topics.items():
             if needle not in folded:
-                rep.warn("README_SECTION", fn, "", f"README'de `{label}` konusu gecmiyor (bkz. docs/README-STANDARDI.md)")
+                rep.warn("README_SECTION", fn, "", f"README'de `{label}` konusu gecmiyor (bkz. docs/README-STANDARD.md)")
         if README_PLACEHOLDER_RE.search(text):
             if allow_placeholders:
                 rep.info("PLACEHOLDER", fn, "", "yer tutucu dolu (sablon modu)")
             else:
                 rep.warn("README_PLACEHOLDER", fn, "", "README'de doldurulmamis yer tutucu (<ORNEK>) var")
+    if not legacy:
+        _check_lang_switch(root, rep)
+
+
+def _check_lang_switch(root: Path, rep: Report) -> None:
+    """README.md ve README.tr.md birbirine dil gecis baglantisi vermeli."""
+    for fn, target in (("README.md", "README.tr.md"), ("README.tr.md", "README.md")):
+        f = root / fn
+        if not f.exists():
+            continue
+        head = "\n".join(f.read_text(encoding="utf-8", errors="replace").splitlines()[:40])
+        if not re.search(rf"\]\(\.?/?{re.escape(target)}\)|href=[\"']\.?/?{re.escape(target)}[\"']", head):
+            rep.warn("README_LANG_SWITCH", fn, "", f"dosyanin basinda `{target}` dil gecis baglantisi yok (bkz. docs/README-STANDARD.md)")
 
 
 def _check_dotenv(root: Path, rep: Report) -> None:

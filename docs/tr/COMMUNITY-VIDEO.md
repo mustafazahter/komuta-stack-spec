@@ -1,8 +1,6 @@
-# Bir stack nasıl anlatılır? (video ve topluluk rehberi)
+[English](../COMMUNITY-VIDEO.md) · Türkçe
 
-> EN: How to present a stack: a 3-5 minute video skeleton, a shot list and a description template.
-> Ends with a "build your own stack" call to action.
-> Show real steps only; never show secrets on screen.
+# Bir stack nasıl anlatılır? (video ve topluluk rehberi)
 
 Hedef: izleyici stack'i kurmaya ve **kendi stack'ini yapmaya** çekilsin.
 

@@ -1,8 +1,6 @@
-# Güvenlik kuralları
+[English](../SECURITY.md) · Türkçe
 
-> EN: Security rules every stack must follow: no secrets in git, sensitive env names never inline, two-step confirmation for side effects,
-> safe defaults. Access model: a public service URL is reachable by anyone with the link, so the app needs its own auth;
-> Komuta sign-in is an optional extra layer and signIn:true locks out machines. Bridge gate closes /bridge, /mcp, /hook individually.
+# Güvenlik kuralları
 
 Bu kurallar yayınlanacak her stack için bağlayıcıdır. `tools/validate_stack.py` çoğunu otomatik denetler.
 
@@ -55,7 +53,7 @@ Para hareketi veya geri dönüşsüz yan etki yaratan her araç `confirm=True` t
 1. İlk çağrı **önizleme** + tek kullanımlık `confirm_id` döner, hiçbir şey yapmaz.
 2. İkinci çağrı `confirm_id` ile gerçekten çalışır.
 
-MCP üzerinden her zaman iki adımdır. HTTP köprüde yetkili çağıran `confirmed:true` ile tek adımda çalıştırabilir; `BRIDGE_REQUIRE_CONFIRM_ROUNDTRIP=true` bunu kapatır. Bu korumayı **gevşetme**. Ayrıntı: [KOPRU-SOZLESMESI.md](KOPRU-SOZLESMESI.md).
+MCP üzerinden her zaman iki adımdır. HTTP köprüde yetkili çağıran `confirmed:true` ile tek adımda çalıştırabilir; `BRIDGE_REQUIRE_CONFIRM_ROUNDTRIP=true` bunu kapatır. Bu korumayı **gevşetme**. Ayrıntı: [BRIDGE-CONTRACT.md](BRIDGE-CONTRACT.md).
 
 ## 4. Erişim ve güvenlik modeli
 
@@ -83,7 +81,7 @@ MCP üzerinden her zaman iki adımdır. HTTP köprüde yetkili çağıran `confi
 | Telegram gibi dışarı doğru çalışan bot | Komuta korumasından etkilenmez (gelen istek yoktur, bot dışarıdaki API'yi çağırır) |
 | Her durumda | Uygulamanın kendi kimliği açık kalır |
 
-**Önerilen varsayılan:** herkese açık servis + uygulamanın kendi parolası (panel varsa, bkz. [PANEL-ISTEGE-BAGLI.md](PANEL-ISTEGE-BAGLI.md)) + **kullanılmayan makine yolları kapalı** (`BRIDGE_ENABLED=false`, `MCP_ENABLED=false`, `HOOKS_ENABLED=false` ile istediğini kapat). Komuta girişini ek katman olarak, ihtiyaç varsa yol bazlı ekle. Köprü yolları hiçbir zaman parolasız bırakılmaz: `BRIDGE_TOKEN`/`HOOK_SECRET` zorunludur.
+**Önerilen varsayılan:** herkese açık servis + uygulamanın kendi parolası (panel varsa, bkz. [OPTIONAL-PANEL.md](OPTIONAL-PANEL.md)) + **kullanılmayan makine yolları kapalı** (`BRIDGE_ENABLED=false`, `MCP_ENABLED=false`, `HOOKS_ENABLED=false` ile istediğini kapat). Komuta girişini ek katman olarak, ihtiyaç varsa yol bazlı ekle. Köprü yolları hiçbir zaman parolasız bırakılmaz: `BRIDGE_TOKEN`/`HOOK_SECRET` zorunludur.
 
 ### Komuta girişi açıkken makineleri bağlama
 
@@ -95,7 +93,7 @@ Komuta girişi (yol bazlı da olsa) bir yolu kapattığında, o yoldan konuşaca
 | Komuta servis token'ı | Makineler (n8n, betik) Komuta'nın verdiği servis token'ıyla kapıdan geçer | Komuta özelliği olarak vardır; bizim stack'lerle **denenmedi**; istemcinin gereken başlığı gönderebildiği kendi sürümünde denenmeli |
 | Özel ağ izni | Aynı Komuta içindeki belirli servislerin birbirine özel ağ üzerinden ulaşmasına izin verir | Komuta özelliği olarak vardır; **denenmedi** |
 
-Bu nedenle bugün güvenle belgelenebilen model: **panel kendi parolasını taşır, makine yolları kendi token/HMAC'iyle çalışır, Komuta girişi ya hiç yok ya da yalnız insanlara açık siteler için.** Yol bazlı kuralı manifestte yazamamak Komuta ekibine iletilen bir eksiktir (bkz. [KOMUTA-EKIBINE-NOTLAR.md](../../docs/KOMUTA-EKIBINE-NOTLAR.md), komuta-stack monorepo'sunda).
+Bu nedenle bugün güvenle belgelenebilen model: **panel kendi parolasını taşır, makine yolları kendi token/HMAC'iyle çalışır, Komuta girişi ya hiç yok ya da yalnız insanlara açık siteler için.** Yol bazlı kuralı manifestte yazamamak Komuta ekibine iletilen bir eksiktir (bkz. [KOMUTA-EKIBINE-NOTLAR.md](../../../docs/KOMUTA-EKIBINE-NOTLAR.md), komuta-stack monorepo'sunda).
 
 ## 5. Köprü kapısı (`BridgeGate`)
 
@@ -125,9 +123,9 @@ Bu komutlar `template/` kopyasında çalıştırılıp doğrulandı (`disable mc
 - Hook sırrı HMAC için anahtarın kendisini gerektirdiğinden 600 izinli dosyada durur, hiçbir çıktıda geri verilmez.
 - Hiçbir yüzey açık değilse ve env token yoksa rastgele token **üretilmez**.
 - Başka süreçte (CLI) yapılan değişiklik yeniden başlatmadan uygulanır.
-- Panelden yönetim isteğe bağlı komuta-stack-ui ile ([PANEL-ISTEGE-BAGLI.md](PANEL-ISTEGE-BAGLI.md)).
+- Panelden yönetim isteğe bağlı komuta-stack-ui ile ([OPTIONAL-PANEL.md](OPTIONAL-PANEL.md)).
 
-Sözleşme ayrıntısı: [KOPRU-SOZLESMESI.md](KOPRU-SOZLESMESI.md#10-köprü-kapısı).
+Sözleşme ayrıntısı: [BRIDGE-CONTRACT.md](BRIDGE-CONTRACT.md#10-köprü-kapısı).
 
 ## 6. Dışarıdan veri çeken araçlar
 
@@ -143,7 +141,7 @@ Günlüğe token, `Authorization` başlığı veya chat içeriği yazma. Hata me
 2. Git geçmişinde sır yok (yalnız çalışma ağacı değil, `git log -p` de).
 3. Public yapmadan önce repo private iken Komuta'da denendi.
 
-Tam liste: [YAYIN-KONTROL-LISTESI.md](YAYIN-KONTROL-LISTESI.md).
+Tam liste: [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md).
 
 ## Konteyner kullanıcısı ve kalıcı disk (canlı denemeyle öğrenildi)
 

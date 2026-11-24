@@ -1,8 +1,6 @@
-# Mevcut projeni stack'e çevir
+[English](../ADAPT-YOUR-PROJECT.md) · Türkçe
 
-> EN: Step-by-step conversion of an existing project into a Komuta stack: pick a shape, write a Dockerfile,
-> add a health endpoint, split env into plain values and secrets, write komuta.yaml, add plugins/, READMEs,
-> validate with tools/validate_stack.py, test privately, then publish.
+# Mevcut projeni stack'e çevir
 
 Kendi projeni (bir bot, API, web uygulaması) başkalarının tek dosyayla kurup değiştirebileceği bir stack'e çevirme adımları.
 
@@ -27,6 +25,8 @@ Kolay yol: `template/` klasörünü yeni repoya kopyala, kendi kodunu `src/` alt
 ```sh
 cp -R template/ ../benim-stack && cd ../benim-stack
 ```
+
+Şablon isteğe bağlı `stack_kit/`'i içerir (bkz. [Kit şart mı? Hayır.](WHAT-IS-A-STACK.md#kit-şart-mı-hayır)). Yalnız `komuta.yaml` + `Dockerfile` gerekiyorsa `stack_kit/`, `plugins/` klasörlerini ve `Dockerfile` ile `requirements.txt` içindeki kit satırlarını sil; doğrulayıcı kit'e bakmaz.
 
 ## 2. Dockerfile
 
@@ -66,15 +66,15 @@ Kurallar: değerler literal, birleştirme yok; hassas ad (`...TOKEN` vb.) inline
 
 Alan alan rehber: [KOMUTA-YAML.md](KOMUTA-YAML.md).
 
-## 6. plugins/ ekle
+## 6. plugins/ ekle (yalnız kit kullanıyorsan)
 
-`plugins/` klasörü geliştirici alanıdır: her `*.py` açılışta yüklenir. Bir örnek araç (`ornek.py`) ve README koy. Araç adı `<stack>.<eylem>`; yan etkisi/para hareketi olanlar `confirm=True`. Köprü için bkz. [KOPRU-SOZLESMESI.md](KOPRU-SOZLESMESI.md).
+İsteğe bağlı kit'i kullanıyorsan `plugins/` klasörü geliştirici alanıdır: her `*.py` açılışta yüklenir. Bir örnek araç (`ornek.py`) ve README koy. Araç adı `<stack>.<eylem>`; yan etkisi/para hareketi olanlar `confirm=True`. Köprü için bkz. [BRIDGE-CONTRACT.md](BRIDGE-CONTRACT.md).
 
 Dockerfile `plugins/` klasörünü imaja kopyalamalı (şablonda var).
 
 ## 7. README ve docs
 
-[README-STANDARDI.md](README-STANDARDI.md)'na göre `README.md` (TR) + `README.en.md`. `docs/`: KURULUM, GELISTIRICI, SSS. "Bilinen sınırlar"a doğrulayamadığını yaz.
+[README-STANDARD.md](README-STANDARD.md)'na göre `README.md` (EN) + `README.tr.md` (TR). Belgeler `docs/` içinde (EN), Türkçe çevirileri `docs/tr/` içinde: SETUP, DEVELOPER, FAQ. "Bilinen sınırlar"a doğrulayamadığını yaz.
 
 ## 8. Doğrula
 
@@ -83,15 +83,15 @@ python tools/validate_stack.py ../benim-stack --allow-placeholders   # yer tutuc
 python tools/validate_stack.py ../benim-stack                          # yayın öncesi: yer tutucu yok
 ```
 
-Hataları [KOMUTA-YAML.md](KOMUTA-YAML.md) hata tablosuyla çöz. Komuta MCP'li bir ajan kullanıyorsan manifest'i ayrıca sunucu tarafında doğrulat ([MCP-ILE-KURULUM.md](MCP-ILE-KURULUM.md)).
+Hataları [KOMUTA-YAML.md](KOMUTA-YAML.md) hata tablosuyla çöz. Komuta MCP'li bir ajan kullanıyorsan manifest'i ayrıca sunucu tarafında doğrulat ([SETUP-WITH-MCP.md](SETUP-WITH-MCP.md)).
 
 ## 9. Özel repoda dene
 
-Komuta kaynaktan build ettiği için repoyu önce **private** aç, kendi hesabında yayınla (Planı incele → Yayınla), servis sağlıklı olana kadar izle. Sonra [YAYIN-KONTROL-LISTESI.md](YAYIN-KONTROL-LISTESI.md).
+Komuta kaynaktan build ettiği için repoyu önce **private** aç, kendi hesabında yayınla (Planı incele → Yayınla), servis sağlıklı olana kadar izle. Sonra [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md).
 
 ## 10. Yayınla
 
-Kontrol listesi bittiğinde repoyu public yap ve [TOPLULUK-VIDEO.md](TOPLULUK-VIDEO.md) ile anlat.
+Kontrol listesi bittiğinde repoyu public yap ve [COMMUNITY-VIDEO.md](COMMUNITY-VIDEO.md) ile anlat.
 
 ## Sık yapılan hatalar
 

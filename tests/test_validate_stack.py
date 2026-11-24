@@ -49,10 +49,106 @@ def test_filled_template_is_clean(good_stack):
 # ---------------------------------------------------------------- yapi / dosyalar
 
 def test_missing_required_files(good_stack):
-    (good_stack / "README.en.md").unlink()
+    (good_stack / "README.tr.md").unlink()
     (good_stack / "LICENSE").unlink()
     c = codes(run(good_stack), "ERROR")
     assert "FILE_MISSING" in c
+
+
+def test_readme_tr_is_required_in_new_layout(good_stack):
+    (good_stack / "README.tr.md").unlink()
+    rep = run(good_stack)
+    assert any(f.code == "FILE_MISSING" and f.file == "README.tr.md" for f in rep.items if f.severity == "ERROR")
+
+
+def _make_legacy(stack):
+    """Eski düzen: README.md = TR, README.en.md = EN, README.tr.md yok."""
+    en = (stack / "README.md").read_text(encoding="utf-8").replace("README.tr.md", "README.md")
+    tr = (stack / "README.tr.md").read_text(encoding="utf-8").replace('href="README.md"', 'href="README.en.md"')
+    (stack / "README.en.md").write_text(en, encoding="utf-8")
+    (stack / "README.md").write_text(tr, encoding="utf-8")
+    (stack / "README.tr.md").unlink()
+
+
+def test_legacy_layout_is_a_warning_with_migration_help(good_stack):
+    _make_legacy(good_stack)
+    rep = run(good_stack)
+    assert rep.count("ERROR") == 0, [f.render() for f in rep.items if f.severity == "ERROR"]
+    legacy = [f for f in rep.items if f.code == "README_LEGACY_LAYOUT"]
+    assert len(legacy) == 1 and legacy[0].severity == "WARNING"
+    assert "git mv README.md README.tr.md" in legacy[0].message and "git mv README.en.md README.md" in legacy[0].message
+    # diger kontroller calismaya devam eder: eski README.md Turkce konulari aranir, bozulursa uyari
+    assert "README_SECTION" not in codes(rep)
+
+
+def test_legacy_layout_other_checks_still_run(good_stack):
+    _make_legacy(good_stack)
+    edit(good_stack / "komuta.yaml", "createMissingProject: false", "createMissingProject: true")
+    assert "CREATE_MISSING_PROJECT" in codes(run(good_stack), "ERROR")
+
+
+def test_legacy_layout_fails_only_in_strict_cli(good_stack):
+    _make_legacy(good_stack)
+    base = [sys.executable, str(VALIDATOR), str(good_stack)]
+    assert subprocess.run(base, capture_output=True, text=True).returncode == 0
+    assert subprocess.run(base + ["--strict"], capture_output=True, text=True).returncode == 1
+
+
+def test_partial_migration_warns_about_leftover_readme_en(good_stack):
+    (good_stack / "README.en.md").write_text("old\n", encoding="utf-8")
+    rep = run(good_stack)
+    assert rep.count("ERROR") == 0
+    assert "README_LEGACY_FILE" in codes(rep, "WARNING")
+    assert "README_LEGACY_LAYOUT" not in codes(rep)
+
+
+def test_half_migrated_readme_is_an_error_not_legacy(good_stack):
+    """README.md is already English, README.en.md left over, README.tr.md never created."""
+    (good_stack / "README.en.md").write_text("old\n", encoding="utf-8")
+    (good_stack / "README.tr.md").unlink()
+    rep = run(good_stack)
+    assert any(f.code == "FILE_MISSING" and f.file == "README.tr.md" for f in rep.items if f.severity == "ERROR")
+    assert "README_LEGACY_LAYOUT" not in codes(rep)
+    assert "README_LEGACY_FILE" in codes(rep, "WARNING")
+
+
+def test_readmes_must_link_to_each_other(good_stack):
+    text = (good_stack / "README.md").read_text(encoding="utf-8").replace("README.tr.md", "OTHER.md")
+    (good_stack / "README.md").write_text(text, encoding="utf-8")
+    rep = run(good_stack)
+    assert any(f.code == "README_LANG_SWITCH" and f.file == "README.md" for f in rep.items)
+    assert not any(f.code == "README_LANG_SWITCH" and f.file == "README.tr.md" for f in rep.items)
+
+
+def test_english_readme_topics_checked(good_stack):
+    (good_stack / "README.md").write_text("# Demo\n\n" + "text " * 80 + "\n[Türkçe](README.tr.md)\n", encoding="utf-8")
+    sections = [f for f in run(good_stack).items if f.code == "README_SECTION" and f.file == "README.md"]
+    assert len(sections) == 2  # install, security
+
+
+def test_stack_without_kit_is_valid(good_stack):
+    """Kit isteğe bağlı: komuta.yaml + Dockerfile + READMEs + LICENSE + .env.example yeter; doğrulayıcı kit'e bakmaz."""
+    import shutil
+
+    for name in ("stack_kit", "plugins", "src", "tests", "scripts"):
+        shutil.rmtree(good_stack / name)
+    for name in ("docker-compose.yml", "requirements.txt"):
+        (good_stack / name).unlink()
+    rep = run(good_stack)
+    assert rep.count("ERROR") == 0, [f.render() for f in rep.items if f.severity == "ERROR"]
+    # plugins/ kit'e ait: artik onerilen dosya degil
+    assert not any(f.code == "FILE_RECOMMENDED" and f.file == "plugins" for f in rep.items)
+
+
+def test_minimal_stack_only_required_files(tmp_path):
+    shutil_ = __import__("shutil")
+    src = ROOT / "template"
+    dst = tmp_path / "min"
+    dst.mkdir()
+    for name in ("komuta.yaml", "Dockerfile", ".env.example", "LICENSE", "README.md", "README.tr.md"):
+        shutil_.copy(src / name, dst / name)
+    rep = run(dst, allow_placeholders=True)
+    assert rep.count("ERROR") == 0, [f.render() for f in rep.items if f.severity == "ERROR"]
 
 
 def test_missing_dockerfile(good_stack):

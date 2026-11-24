@@ -1,0 +1,67 @@
+<!-- README ŞABLONU: <...> ile işaretli her yeri doldur. Standart: stack-spec/docs/README-STANDARD.md. README.md İngilizcedir, README.tr.md Türkçe çeviridir. -->
+<p align="center">
+  <b><STACK-ADI></b><br>
+  <i><TEK-CUMLELIK-VAAT></i>
+</p>
+
+<p align="center">
+  <img alt="Komuta Stack" src="https://img.shields.io/badge/Komuta%20Stack-096FF5?style=flat-square">
+  <img alt="Lisans MIT" src="https://img.shields.io/badge/lisans-MIT-16162E?style=flat-square">
+  <a href="README.md"><img alt="English" src="https://img.shields.io/badge/README-English-555?style=flat-square"></a>
+</p>
+
+## İçindekiler
+
+[Nedir](#nedir) · [Kurulum](#kurulum) · [Seçenekler](#seçenekler) · [Güvenlik](#güvenlik) · [Geliştirici alanı](#geliştirici-alanı) · [Köprüler](#köprüler) · [Bilinen sınırlar](#bilinen-sınırlar)
+
+## Nedir
+
+<BU-STACK-NE-YAPAR-IKI-UC-CUMLE>
+
+```mermaid
+flowchart LR
+  Y[komuta.yaml] --> P[Planı incele] --> U[Yayınla] --> S[<STACK-ADI>]
+```
+
+## Kurulum
+
+Tek dosyayı yapıştır, planı onayla (Komuta konsolunda URL ile ön-doldurma yoktur):
+
+1. Bu repoyu fork et, `komuta.yaml` içindeki `<...>` değerlerini doldur (proje adı, Git bağlantı adı, repo adresi).
+2. [console.komuta.io/stacks/new](https://console.komuta.io/stacks/new) aç.
+3. **Kaynak** adımında `komuta.yaml` içeriğini kutuya yapıştır.
+4. **Planı incele**: ne kurulacağını ve aylık maliyeti gör (plan 30 dakika geçerlidir).
+5. Gerekirse gizli değerleri tek kullanımlık güvenli formda gir, sonra **Yayınla**.
+
+MCP ajanıyla kurulum için: stack-spec `docs/tr/SETUP-WITH-MCP.md`.
+
+## Seçenekler
+
+| Seçenek | Varsayılan | Açıklama |
+|---|---|---|
+| `compute.plan` | `dz-dev` | <PAKET-NOTU> |
+| <SECENEK> | <DEGER> | <ACIKLAMA> |
+
+Ortam değişkenleri için `.env.example`, manifest alanları için `komuta.yaml` içindeki yorumlara bak.
+
+## Güvenlik
+
+- Sır yok: `BRIDGE_TOKEN` ve `HOOK_SECRET` Komuta tarafından üretilir, repoda durmaz.
+- Para hareketi/yan etkisi olan araçlar `confirm=True` ile iki adımlı onay ister.
+- <STACK-OZEL-GUVENLIK-NOTLARI>
+
+## Geliştirici alanı
+
+Bu şablon **isteğe bağlı** komuta-stack-kit'i kullanır. Bir stack için yalnız `komuta.yaml` + `Dockerfile` yeterlidir; araç, köprü veya MCP istemiyorsan `stack_kit/`, `plugins/` ve `src/` klasörlerini ve `Dockerfile` ile `requirements.txt` içindeki kit satırlarını sil (stack-spec `docs/tr/WHAT-IS-A-STACK.md`, "Kit şart mı? Hayır.").
+
+Kit ile: `plugins/` klasörüne `*.py` bırak; açılışta yüklenir. Araçlar `from stack_kit import tool` ile yazılır (örnek: `plugins/ornek.py`).
+`stack_kit/` komuta-stack-kit'ten **vendor edilmiş** kopyadır; elle değiştirme, kit reposunda `scripts/sync-kit.sh <bu-repo> --skills` ile güncelle.
+Geliştirme için Claude Code becerileri: `.claude/skills/`, kurallar: `CLAUDE.md`.
+
+## Köprüler
+
+Başka bir stack veya n8n ile bağlanmak için köprü sözleşmesi: stack-spec `docs/tr/BRIDGE-CONTRACT.md` (kit bu sözleşmeye uyar). stack_kit parçalı ortam değişkenlerini doğrudan okur (`BRIDGE_<AD>_URL` + `BRIDGE_<AD>_TOKEN`, `WEBHOOKS_OUT_URL` + `WEBHOOKS_OUT_SECRET`).
+
+## Bilinen sınırlar
+
+- <DOGRULANMAMIS-VEYA-ESKIK-ISLER-DURUSTCE>

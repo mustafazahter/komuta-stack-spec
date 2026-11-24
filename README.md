@@ -5,128 +5,137 @@
 <h1 align="center">komuta-stack-spec</h1>
 
 <p align="center">
-  Kendi projeni <b>Komuta stack</b>'ine çevirmek için <b>standart</b>, <b>şablon</b>, <b>örnekler</b> ve <b>yerel doğrulayıcı</b>.<br>
-  Tek dosyayı yapıştır, planı onayla, yayında.
+  The <b>standard</b>, <b>template</b>, <b>examples</b> and <b>local validator</b> for turning your own project into a <b>Komuta stack</b>.<br>
+  Paste one file, approve the plan, you are live.
 </p>
 
 <p align="center">
   <img alt="Komuta Stack" src="https://img.shields.io/badge/Komuta%20Stack-096FF5?style=flat-square">
   <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-16162E?style=flat-square">
-  <img alt="Lisans MIT" src="https://img.shields.io/badge/lisans-MIT-16162E?style=flat-square">
-  <a href="README.en.md"><img alt="English" src="https://img.shields.io/badge/README-English-555?style=flat-square"></a>
+  <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-16162E?style=flat-square">
+  <a href="README.tr.md"><img alt="Türkçe" src="https://img.shields.io/badge/README-T%C3%BCrk%C3%A7e-555?style=flat-square"></a>
 </p>
 
 ---
 
-## İçindekiler
+## Contents
 
-[Stack nedir](#stack-nedir) · [5 dakikada kendi stack'in](#5-dakikada-kendi-stackin) · [Hızlı yol](#hızlı-yol) · [Hangi dosya ne işe yarar](#hangi-dosya-ne-işe-yarar) · [Doğrulayıcı](#doğrulayıcı) · [Köprü sözleşmesi](#köprü-sözleşmesi) · [Güvenlik](#güvenlik) · [Bilinen sınırlar](#bilinen-sınırlar) · [Belgeler](#belgeler)
+[What is a stack](#what-is-a-stack) · [Is the kit required?](#is-the-kit-required-no) · [Your own stack in 5 minutes](#your-own-stack-in-5-minutes) · [Quick path](#quick-path) · [What each file is for](#what-each-file-is-for) · [Validator](#validator) · [Bridge contract](#bridge-contract) · [Security](#security) · [Known limits](#known-limits) · [Docs](#docs)
 
-## Stack nedir
+> Language: `README.md` and `docs/` are English; Turkish translations are in `README.tr.md` and `docs/tr/`. Agent files (`CLAUDE.md`, `AGENTS.md`, skills) are English only.
 
-**Stack**, tek bir ürünü Komuta'da çalıştırmak için gereken her şeyi taşıyan herkese açık bir Git reposudur: `komuta.yaml` (servisler, diskler, veritabanları, sırlar), `Dockerfile`, README'ler, geliştirici alanı `plugins/` ve stack'leri birbirine bağlayan küçük bir **köprü** sözleşmesi.
-Fork'larsın, `plugins/` içine araç eklersin, kendi sürümünü Komuta'da yayınlarsın.
+## What is a stack
+
+A **stack** is a public Git repo that carries everything needed to run one product on Komuta: a `komuta.yaml` (services, disks, databases, secrets), a `Dockerfile`, READMEs, and a small **bridge** contract that connects stacks to each other. If you use the optional komuta-stack-kit it also carries a developer area `plugins/`.
+Fork it, change it (with the kit: add tools under `plugins/`), publish your own version on Komuta.
 
 ```mermaid
 flowchart LR
-  subgraph Stack[Stack reposu]
-    Y[komuta.yaml] ~~~ D[Dockerfile] ~~~ P[plugins/]
+  subgraph Stack[Stack repo]
+    Y[komuta.yaml] ~~~ D[Dockerfile] ~~~ P[plugins/ - optional kit]
   end
-  Stack -->|fork| F[Senin kopyan]
-  F -->|yapıştır + planı onayla| K[Komuta]
-  K <-->|köprü| O[Diğer stack'ler / n8n / MCP]
+  Stack -->|fork| F[Your copy]
+  F -->|paste + approve the plan| K[Komuta]
+  K <-->|bridge| O[Other stacks / n8n / MCP]
 ```
 
-Bu repo, bir stack **yazmak** için gereken her şeydir: kurallar, boş iskelet, çalışan örnekler ve bir denetleyici.
+This repo is everything needed to **write** a stack: rules, an empty skeleton, working examples and a checker.
 
-## 5 dakikada kendi stack'in
+## Is the kit required? No.
+
+No. The komuta-stack-kit is optional. A stack is **deployable on Komuta with only `komuta.yaml` + `Dockerfile`** (the validator never checks the kit's structure; its secret scan still covers every file; to pass the validator a stack also carries both READMEs, `LICENSE` and `.env.example`). The kit (`stack_kit/`, vendored from komuta-stack-kit) is for projects that want tools/plugins, bridges, MCP, the confirm flow and optional channel modules (Telegram/webhook); you take only the modules you need. `template/` stays the layout with the kit and says so. The shared contract, [docs/BRIDGE-CONTRACT.md](docs/BRIDGE-CONTRACT.md), lives in this repo and the kit follows it. Details and the two layouts side by side: [docs/WHAT-IS-A-STACK.md](docs/WHAT-IS-A-STACK.md#is-the-kit-required-no).
+
+## Your own stack in 5 minutes
 
 ```mermaid
 flowchart LR
-  A[template/ kopyala] --> B[Kodunu src/ ve plugins/ altına koy] --> C[komuta.yaml doldur]
-  C --> D[validate_stack.py] --> E[Özel repoda dene] --> F[Public yap]
+  A[copy template/] --> B[put your code under src/ and plugins/] --> C[fill in komuta.yaml]
+  C --> D[validate_stack.py] --> E[try in a private repo] --> F[make it public]
 ```
 
 ```sh
-git clone <bu-repo> && cd komuta-stack-spec
-uv venv --python 3.12 && uv pip install -r requirements.txt     # tek bağımlılık: PyYAML
-cp -R template/ ../benim-stack
-.venv/bin/python tools/validate_stack.py ../benim-stack --allow-placeholders
+git clone <this-repo> && cd komuta-stack-spec
+uv venv --python 3.12 && uv pip install -r requirements.txt     # single dependency: PyYAML
+cp -R template/ ../my-stack
+.venv/bin/python tools/validate_stack.py ../my-stack --allow-placeholders
 ```
 
-Sonra `komuta.yaml` içindeki `<...>` yer tutucularını doldur ve `--allow-placeholders` olmadan tekrar çalıştır. Mevcut bir projeyi çeviriyorsan: [docs/PROJENI-UYARLA.md](docs/PROJENI-UYARLA.md).
+Then fill in the `<...>` placeholders in `komuta.yaml` and run again without `--allow-placeholders`.
+No tools or bridge needed? Delete `stack_kit/`, `plugins/` and `src/` from the copy (and the kit lines in `Dockerfile` and `requirements.txt`); `komuta.yaml` + `Dockerfile` is enough.
+Converting an existing project: [docs/ADAPT-YOUR-PROJECT.md](docs/ADAPT-YOUR-PROJECT.md).
 
-## Hızlı yol
+## Quick path
 
-Komuta konsolunda URL ile ön-doldurma (`?repo=` gibi) **yoktur**. "Tek tık" şudur: tek dosyayı yapıştır, planı onayla.
+The Komuta console has **no** URL prefill (`?repo=` and the like). "One click" means: paste one file, approve the plan.
 
-1. Stack'i fork'la, `komuta.yaml` içindeki `<...>` değerlerini doldur (proje adı, Git bağlantı adı, repo adresi).
-2. [console.komuta.io/stacks/new](https://console.komuta.io/stacks/new) aç.
-3. **Kaynak** adımında `komuta.yaml` içeriğini kutuya yapıştır.
-4. **Planı incele**: ne kurulacak, aylık maliyet, riskler. Plan 30 dakika geçerlidir.
-5. Prompt sırlarını tek kullanımlık güvenli forma gir, **Yayınla**.
+1. Fork the stack and fill in the `<...>` values in `komuta.yaml` (project name, Git connection name, repo URL).
+2. Open [console.komuta.io/stacks/new](https://console.komuta.io/stacks/new).
+3. In the **Source** step paste the contents of `komuta.yaml`.
+4. **Review the plan**: what gets created, monthly cost, risks. A plan is valid for 30 minutes.
+5. Enter prompt secrets in the one-time secure form, then **Publish**.
 
-Alternatif: bir MCP ajanına bırak, bkz. [docs/MCP-ILE-KURULUM.md](docs/MCP-ILE-KURULUM.md). Detay seviyesi (Hızlı ve kolay kurulum / Kontrollü kurulum / Tüm ayarları ben yöneteyim) yalnız planın ne kadar ayrıntı göstereceğini değiştirir, güvenliği değiştirmez.
+Alternative: hand it to an MCP agent, see [docs/SETUP-WITH-MCP.md](docs/SETUP-WITH-MCP.md). The detail level (Quick and easy install / Controlled install / Let me manage all settings) only changes how much detail the plan shows, not security.
 
-## Hangi dosya ne işe yarar
+## What each file is for
 
 ```
 komuta-stack-spec/
-  docs/         rehberler (Stack nedir, anatomi, komuta.yaml, güvenlik, köprü, uyarlama, SSS ...)
-  template/     kopyalanıp doldurulan boş stack iskeleti
-  examples/     çalışan komuta.yaml örnekleri
-  tools/        validate_stack.py (yerel ön doğrulayıcı)
-  tests/        doğrulayıcı testleri (pytest)
-  .claude/skills/  Claude Code becerileri (dönüştür, yaz, yayın kontrolü, şablondan başla)
+  docs/         guides (what a stack is, anatomy, komuta.yaml, security, bridge, conversion, FAQ ...), English
+  docs/tr/      Turkish translations of the guides
+  template/     empty stack skeleton you copy and fill in (the layout with the optional kit)
+  examples/     working komuta.yaml examples
+  tools/        validate_stack.py (local pre-flight validator)
+  tests/        validator tests (pytest)
+  .claude/skills/  Claude Code skills (convert, write, release check, start from template)
 ```
 
-| Yol | Ne için |
+| Path | Purpose |
 |---|---|
-| [`docs/STACK-NEDIR.md`](docs/STACK-NEDIR.md) | tanım ve fikir |
-| [`docs/ANATOMI.md`](docs/ANATOMI.md) | zorunlu/önerilen dosyalar |
-| [`docs/KOMUTA-YAML.md`](docs/KOMUTA-YAML.md) | alan alan rehber + hata tablosu |
-| [`docs/GUVENLIK.md`](docs/GUVENLIK.md) | sır kuralları, onay, erişim modeli, köprü kapısı |
-| [`docs/PANEL-ISTEGE-BAGLI.md`](docs/PANEL-ISTEGE-BAGLI.md) | isteğe bağlı yönetim paneli (komuta-stack-ui) |
-| [`docs/KOPRU-SOZLESMESI.md`](docs/KOPRU-SOZLESMESI.md) | stack'leri bağlayan HTTP/MCP sözleşmesi |
-| [`docs/PROJENI-UYARLA.md`](docs/PROJENI-UYARLA.md) | mevcut projeyi adım adım stack'e çevirme |
-| [`docs/YAYIN-KONTROL-LISTESI.md`](docs/YAYIN-KONTROL-LISTESI.md) | public yapmadan önce |
-| [`docs/TOPLULUK-VIDEO.md`](docs/TOPLULUK-VIDEO.md) | stack nasıl anlatılır |
-| [`examples/`](examples) | tek-servis, servis-postgres, web-worker, cron-job, iki-stack-köprü, n8n |
+| [`docs/WHAT-IS-A-STACK.md`](docs/WHAT-IS-A-STACK.md) | the definition and the idea; the kit is optional |
+| [`docs/ANATOMY.md`](docs/ANATOMY.md) | required/recommended files; minimal layout and layout with the kit |
+| [`docs/KOMUTA-YAML.md`](docs/KOMUTA-YAML.md) | field-by-field guide + error table |
+| [`docs/SECURITY.md`](docs/SECURITY.md) | secret rules, confirmation, access model, bridge gate |
+| [`docs/OPTIONAL-PANEL.md`](docs/OPTIONAL-PANEL.md) | optional admin panel (komuta-stack-ui) |
+| [`docs/BRIDGE-CONTRACT.md`](docs/BRIDGE-CONTRACT.md) | the HTTP/MCP contract that connects stacks |
+| [`docs/ADAPT-YOUR-PROJECT.md`](docs/ADAPT-YOUR-PROJECT.md) | converting an existing project step by step |
+| [`docs/RELEASE-CHECKLIST.md`](docs/RELEASE-CHECKLIST.md) | before going public |
+| [`docs/COMMUNITY-VIDEO.md`](docs/COMMUNITY-VIDEO.md) | how to present a stack |
+| [`examples/`](examples) | single-service, service+postgres, web+worker, cron job, two-stack bridge, n8n |
 
-## Doğrulayıcı
+## Validator
 
-`tools/validate_stack.py` bir stack dizinini (veya tek bir `komuta.yaml`) **yerelde** denetler: zorunlu dosyalar, manifest şekli (kök, liste/harita, hassas ad + inline değer, `createMissingProject`, probe tipleri, job/cronjob yasakları, hazır imaj), kalan yer tutucular ve sır sızıntısı (token benzeri dizgiler, Telegram bot token deseni, `sk-`/`ghp_`/`AKIA` önekleri, e-posta, chat id değerleri). Bulunan sırların **değerini asla yazdırmaz**.
+`tools/validate_stack.py` checks a stack directory (or a single `komuta.yaml`) **locally**: required files (`README.md` English, `README.tr.md` Turkish, `komuta.yaml`, `LICENSE`, `.env.example`), manifest shape (root, list-vs-map, sensitive name with inline value, `createMissingProject`, probe types, job/cronjob restrictions, prebuilt image), leftover placeholders and secret leaks (token-like strings, Telegram bot token pattern, `sk-`/`ghp_`/`AKIA` prefixes, emails, chat id values). It **never prints the value** of a finding. It does not look at the kit (`stack_kit/`, `plugins/`) at all. A legacy layout (`README.md` Turkish + `README.en.md` English) is not an error: it gives a `README_LEGACY_LAYOUT` warning that tells how to migrate.
 
 ```sh
-.venv/bin/python tools/validate_stack.py <dizin|komuta.yaml> [--allow-placeholders] [--strict] [--format json]
+.venv/bin/python tools/validate_stack.py <dir|komuta.yaml> [--allow-placeholders] [--strict] [--format json]
 ```
 
-Çıkış kodu: `0` hata yok, `1` hata var (`--strict` ile uyarı da), `2` kullanım hatası. Yerel bir ön denetimdir; Komuta'nın sunucu doğrulaması ve plan aşaması son sözü söyler.
+Exit code: `0` no errors, `1` errors (or warnings with `--strict`), `2` usage error. It is a local pre-check; Komuta's server-side validation and the plan step have the final word.
 
-## Köprü sözleşmesi
+## Bridge contract
 
-Stack'ler araçlarını ortak bir HTTP sözleşmesiyle açar: `GET /health`, `GET /bridge/manifest`, `POST /bridge/call/{ad}`, `POST /hook/{ad}`, `GET /bridge/events`, `POST /mcp`. Kimlik `BRIDGE_TOKEN`; para hareketi araçları iki adımlı onay ister. Stack'ten stack'e adres bağlamak `valueFrom.service.stack` ile yapılır. Ayrıntı: [docs/KOPRU-SOZLESMESI.md](docs/KOPRU-SOZLESMESI.md), n8n: [examples/n8n-ile-kopru.md](examples/n8n-ile-kopru.md).
+Stacks expose tools over a shared HTTP contract: `GET /health`, `GET /bridge/manifest`, `POST /bridge/call/{name}`, `POST /hook/{name}`, `GET /bridge/events`, `POST /mcp`. Auth is `BRIDGE_TOKEN`; money-moving tools require two-step confirmation. Wiring one stack's address into another uses `valueFrom.service.stack`. Details: [docs/BRIDGE-CONTRACT.md](docs/BRIDGE-CONTRACT.md), n8n: [examples/n8n-ile-kopru.md](examples/n8n-ile-kopru.md).
 
-## Güvenlik
+## Security
 
-- Public repoda sır, token, chat id, kişisel değer **yok**; `.env.example` boş sırlarla gelir.
-- Hassas adlı değişkenler (`...TOKEN`, `...API_KEY`, `...SECRET`, `...PASSWORD`) inline değer taşımaz.
-- Para/yan etki araçları iki adımlı onay ister; varsayılanlar güvenlidir (demo modu, private addon).
+- No secrets, tokens, chat ids or personal values in a public repo; `.env.example` ships with empty secrets.
+- Sensitive names (`...TOKEN`, `...API_KEY`, `...SECRET`, `...PASSWORD`) never carry an inline value.
+- Money/side-effect tools need two-step confirmation; defaults are safe (demo mode, private addons).
 
-Tam kurallar: [docs/GUVENLIK.md](docs/GUVENLIK.md).
+Full rules: [docs/SECURITY.md](docs/SECURITY.md).
 
-## Bilinen sınırlar
+## Known limits
 
-- Komuta konsolunda URL ile ön-doldurma yok; kurulum "yapıştır ve planı onayla"dır.
-- Hazır imaj stratejisi yok; her şey Dockerfile ile kaynaktan build edilir. İmaj yalnız `linux/amd64`.
-- Depolama servise özeldir; iki servis aynı diski paylaşamaz.
-- Stack proje yaratamaz; proje panelde önceden bulunmalıdır.
-- `template/Dockerfile` Docker ile bu depoda **build edilmedi** (geliştirme makinesinde Docker çalışmıyordu); şablonun testleri (vendor edilmiş `stack_kit` ile) ve ayağa kaldırılmış gerçek bir stack'e karşı köprü curl örnekleri çalıştırıldı.
-- Doğrulayıcı sunucu doğrulamasının yerine geçmez; bilmediği alanlar için yalnız uyarı verir.
-- Köprü sözleşmesi bu repoda uygulanmaz (uygulama `stack-kit`'tedir; şablona vendor edilmiştir). `Bridges`/giden webhook imzası gerçek stack'e karşı denendi; n8n tarafı canlı denenmedi.
+- No URL prefill in the Komuta console; install is "paste and approve the plan".
+- No prebuilt-image strategy; everything is built from source with a Dockerfile. Images are `linux/amd64` only.
+- Storage is per service; two services cannot share a disk.
+- A stack cannot create a project; the project must already exist in the console.
+- `template/Dockerfile` was **not built** with Docker here (Docker was not running on the dev machine); the template's tests (with the vendored `stack_kit`) were run and the bridge curl examples were executed against a real running stack.
+- The validator does not replace server-side validation; unknown fields only produce warnings.
+- The bridge contract lives in this repo ([docs/BRIDGE-CONTRACT.md](docs/BRIDGE-CONTRACT.md)) but is not implemented here: the optional `stack-kit` implements it and is vendored into the template. `Bridges` and outgoing webhook signatures were tried against a real stack; the n8n side was not tried live.
 
-## Belgeler
+## Docs
 
-[Stack nedir](docs/STACK-NEDIR.md) · [Anatomi](docs/ANATOMI.md) · [komuta.yaml](docs/KOMUTA-YAML.md) · [Güvenlik](docs/GUVENLIK.md) · [README standardı](docs/README-STANDARDI.md) · [Köprü](docs/KOPRU-SOZLESMESI.md) · [Projeni uyarla](docs/PROJENI-UYARLA.md) · [İsteğe bağlı panel](docs/PANEL-ISTEGE-BAGLI.md) · [MCP ile kurulum](docs/MCP-ILE-KURULUM.md) · [Yayın kontrol listesi](docs/YAYIN-KONTROL-LISTESI.md) · [Topluluk/video](docs/TOPLULUK-VIDEO.md) · [Katkı](docs/KATKI.md) · [SSS](docs/SSS.md)
+[What is a stack](docs/WHAT-IS-A-STACK.md) · [Anatomy](docs/ANATOMY.md) · [komuta.yaml](docs/KOMUTA-YAML.md) · [Security](docs/SECURITY.md) · [README standard](docs/README-STANDARD.md) · [Bridge](docs/BRIDGE-CONTRACT.md) · [Adapt your project](docs/ADAPT-YOUR-PROJECT.md) · [Optional panel](docs/OPTIONAL-PANEL.md) · [Setup with MCP](docs/SETUP-WITH-MCP.md) · [Release checklist](docs/RELEASE-CHECKLIST.md) · [Community/video](docs/COMMUNITY-VIDEO.md) · [Contributing](docs/CONTRIBUTING.md) · [FAQ](docs/FAQ.md)
 
-Lisans: [MIT](LICENSE).
+License: [MIT](LICENSE).

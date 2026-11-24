@@ -1,21 +1,19 @@
-# komuta.yaml yazım rehberi
+English · [Türkçe](tr/KOMUTA-YAML.md)
 
-> EN: Field-by-field guide to the Komuta Stack v1 manifest: every rule with a wrong/right example,
-> plus an error-code to fix table. Flat root, lists not maps, secrets never inline, projects must pre-exist.
-> Check locally with `python tools/validate_stack.py .` before pasting into the console.
+# komuta.yaml writing guide
 
-Bu belge yalnız kullanıcıya dönük `komuta.yaml` alanlarını anlatır. Her kural: ne dediği, yanlış örnek, doğru örnek.
-Çalışan tam örnekler `examples/` altındadır; ön denetim için `tools/validate_stack.py` kullan.
+This document describes only the user-facing `komuta.yaml` fields. Every rule: what it says, a wrong example, a right example.
+Complete working examples are under `examples/`; use `tools/validate_stack.py` for a pre-check.
 
-İçindekiler: [Kök](#1-kök) · [target](#2-target) · [apply](#3-apply) · [secrets](#4-secrets) · [addons](#5-addons) ·
-[uses](#6-uses) · [services](#7-services) · [domains](#8-domains) · [Hata tablosu](#9-hata-kod--çözüm-tablosu) · [İfade edilemeyenler](#10-şu-an-ifade-edilemeyenler)
+Contents: [Root](#1-root) · [target](#2-target) · [apply](#3-apply) · [secrets](#4-secrets) · [addons](#5-addons) ·
+[uses](#6-uses) · [services](#7-services) · [domains](#8-domains) · [Error table](#9-error-code--fix-table) · [What cannot be expressed](#10-what-cannot-be-expressed-right-now)
 
-Konsol, YAML'ı kendi başına denetlemez; sunucu doğrular ve planlar, bulunan sorunlar (`issues`) yan panelde görünür.
-Yalnız **Error** planı engeller; Warning ve Info engellemez. Dosya adı `.yaml`/`.yml`, en çok 1 MiB, boş olamaz.
+The console does not check the YAML by itself; the server validates and plans, and the issues found (`issues`) appear in the side panel.
+Only an **Error** blocks the plan; Warning and Info do not. The file name is `.yaml`/`.yml`, at most 1 MiB, and it cannot be empty.
 
-## 1. Kök
+## 1. Root
 
-Kök düz bir haritadır: `version: 1` ve `name:` en üstte durur. `stack:` sarmalayıcısı yoktur.
+The root is a flat map: `version: 1` and `name:` sit at the top. There is no `stack:` wrapper.
 
 ```yaml
 version: 1
@@ -29,53 +27,53 @@ services: [...]
 domains: [...]
 ```
 
-İzinli kök anahtarlar: `version name target apply secrets addons uses services domains`. Fazlası "bilinmeyen alan" hatasıdır.
-Tek YAML belgesi olmalı: `---` ile ikinci belge, `&anchor`/`*alias`, `!!etiket` ve yinelenen anahtar reddedilir.
+Allowed root keys: `version name target apply secrets addons uses services domains`. Anything more is an "unknown field" error.
+There must be a single YAML document: a second document with `---`, `&anchor`/`*alias`, `!!tag` and duplicate keys are rejected.
 
-**Kritik kural: `secrets`, `addons`, `services`, `domains` LİSTEDİR, harita değil.**
+**Critical rule: `secrets`, `addons`, `services`, `domains` are LISTS, not maps.**
 
 ```yaml
-# YANLIŞ: ada göre harita
+# WRONG: a map by name
 secrets:
   bridge-token:
     source: generate
 
-# DOĞRU: her girdi kendi name alanını taşır
+# RIGHT: every entry carries its own name field
 secrets:
   - name: bridge-token
     source: generate
 ```
 
-Aynı şey `env`, `ports`, `storage` için de geçerlidir.
+The same holds for `env`, `ports`, `storage`.
 
 ## 2. target
 
-| Alan | Zorunlu | Açıklama |
+| Field | Required | Description |
 |---|---|---|
-| `project` | evet | Panelde **önceden** oluşturulmuş projenin adı. Stack proje yaratmaz. |
-| `region` | evet | Bölge adı, örn. `Germany-East`. |
-| `deploymentTarget` | hayır | `paas` |
-| `connections.git` | evet | Komuta'daki Git bağlantısının **adı** (repo adresi değil). Kullanıcıya özgüdür. |
-| `connections.registry` | evet | Derlenen imajın saklanacağı container image deposu adı (çoğu hesapta `komuta`). |
-| `envGroup` | hayır | Yalnız kendin bir env grubu seçtiysen. |
+| `project` | yes | The name of a project **already created** in the console. A stack does not create a project. |
+| `region` | yes | Region name, e.g. `Germany-East`. |
+| `deploymentTarget` | no | `paas` |
+| `connections.git` | yes | The **name** of the Git connection in Komuta (not the repo URL). It is specific to the user. |
+| `connections.registry` | yes | The name of the container image registry where the built image is stored (`komuta` in most accounts). |
+| `envGroup` | no | Only if you picked an env group yourself. |
 
-Her referans bir **addır** (proje, bölge, bağlantı, plan, addon, servis, sır). Platform GUID'i hiçbir yerde yazılamaz.
+Every reference is a **name** (project, region, connection, plan, addon, service, secret). A platform GUID cannot be written anywhere.
 
 ```yaml
-# YANLIŞ
+# WRONG
 target:
-  project: 3a24ba41-2958-e941-1aae-da3f50af1abd   # GUID yasak
+  project: 3a24ba41-2958-e941-1aae-da3f50af1abd   # GUID is forbidden
 
-# DOĞRU
+# RIGHT
 target:
-  project: benim-projem
+  project: my-project
   region: Germany-East
   connections:
-    git: github-baglantim
+    git: my-github-connection
     registry: komuta
 ```
 
-Başkasının fork'layıp kullanacağı repoda `project` ve `connections.git` yer tutucudur (`<proje-adi>`): herkesin kendi adı farklıdır.
+In a repo that someone else will fork and use, `project` and `connections.git` are placeholders (`<project-name>`): everyone's own name is different.
 
 ## 3. apply
 
@@ -86,29 +84,29 @@ apply:
   maxParallel: 3
 ```
 
-- `createMissingProject: false` **her zaman açıkça yaz.** Varsayılan `true`'dur ve plan "projeyi yarat" adımı üretir; ama apply'da proje yaratma adaptörü yoktur, koşu o adımda düşer ve diğer her şey engellenir. Proje yoksa plan aşamasında temiz bir hatayla dursun diye `false`.
-- `prune: false` yönetilen ama manifest'ten silinmiş kaynakların kendiliğinden silinmesini kapatır.
-- `maxParallel`: aynı anda uygulanacak adım sayısı.
+- **Always write `createMissingProject: false` explicitly.** The default is `true` and the plan produces a "create the project" step; but apply has no project-creating adapter, so the run falls at that step and everything else is blocked. Use `false` so that if the project is missing it stops with a clean error at the plan stage.
+- `prune: false` turns off the automatic deletion of managed resources that were removed from the manifest.
+- `maxParallel`: the number of steps applied at the same time.
 
 ```yaml
-# YANLIŞ: proje yoksa koşu ortasında patlar
+# WRONG: if the project is missing it blows up mid-run
 apply:
   createMissingProject: true
 
-# DOĞRU
+# RIGHT
 apply:
   createMissingProject: false
 ```
 
 ## 4. secrets
 
-Sır **değeri** manifest'te asla durmaz. Yalnız nasıl sağlanacağı yazılır.
+A secret **value** never sits in the manifest. Only how it will be provided is written.
 
-| `source` | Anlamı | Ek alan |
+| `source` | Meaning | Extra field |
 |---|---|---|
-| `generate` | Komuta rastgele üretir ve saklar. Forma girmezsin. | `length` (örn. 48) |
-| `prompt` | Uygulamadan önce tek kullanımlık güvenli forma **sen** girersin (`/stacks/secrets/...`). | `required: true` |
-| `existing` | Daha önce Komuta'da saklanmış bir sır. Forma girilmez. | |
+| `generate` | Komuta generates it randomly and stores it. You do not enter it in the form. | `length` (e.g. 48) |
+| `prompt` | Before apply, **you** enter it in a one-time secure form (`/stacks/secrets/...`). | `required: true` |
+| `existing` | A secret previously stored in Komuta. Not entered in the form. | |
 
 ```yaml
 secrets:
@@ -120,13 +118,13 @@ secrets:
     required: true
 ```
 
-Sırlar **Secret** adıyla görünür (çevrilmez). Başka Stack'in sır değerini kopyalamak için `existing` kullanma; her yeni Stack kendi prompt sırlarını taze girer.
+Secrets appear under the name **Secret** (not translated). Do not use `existing` to copy another Stack's secret value; every new Stack enters its own prompt secrets fresh.
 
-Bir sırrı servise `env[].valueFrom.secret` ile bağlarsın (bkz. [env](#79-env)).
+You bind a secret to a service with `env[].valueFrom.secret` (see [env](#79-env)).
 
 ## 5. addons
 
-Yönetilen veri servisleri: `postgres`, `valkey`, `rabbitmq` (OpenSearch henüz yok).
+Managed data services: `postgres`, `valkey`, `rabbitmq` (no OpenSearch yet).
 
 ```yaml
 addons:
@@ -137,14 +135,14 @@ addons:
       access: private-only
 ```
 
-- `plan`: katalog adı. PostgreSQL: `postgres-512m` (≈6.51 USD/ay), `postgres-1g`, `postgres-2g` (≈22.49), `postgres-4g`...; Valkey: `valkey-1g` (≈11.71), `valkey-2g`... Güncel liste ve fiyat için panelin plan ekranına bak.
-- `network.access`: `private-only` (güvenli varsayılan), `public`. Public veritabanı bilinçli bir karardır; sırf yerleşim hatasını aşmak için açma.
-- Addon alanları oluştururken geçerlidir. Var olan bir addon'u manifest'ten değiştirmek onu silip yeniden yaratmak demektir (veri gider); plan değişikliği addon'un kendi ekranından yapılır.
-- Addon'un ürettiği değerleri (host, şifre...) **`valueFrom.addon`** ile bağla; `prompt` sırrı yapma (bkz. [7.9](#79-env)).
+- `plan`: the catalog name. PostgreSQL: `postgres-512m` (≈6.51 USD/month), `postgres-1g`, `postgres-2g` (≈22.49), `postgres-4g`...; Valkey: `valkey-1g` (≈11.71), `valkey-2g`... For the current list and prices see the console's plan screen.
+- `network.access`: `private-only` (the safe default), `public`. A public database is a deliberate decision; do not open it just to get around a placement mistake.
+- Addon fields apply at creation. Changing an existing addon from the manifest means deleting and recreating it (the data goes); a plan change is made from the addon's own screen.
+- Bind the values the addon produces (host, password...) with **`valueFrom.addon`**; do not make them a `prompt` secret (see [7.9](#79-env)).
 
 ## 6. uses
 
-Başka bir Stack'in sahip olduğu (veya hesaptaki paylaşımlı) var olan bir addon'a yalnız **bağlanmak** için. Girdi yalnız `name` ve `type` taşır.
+Only to **connect to** an existing addon owned by another Stack (or a shared one in the account). The entry carries only `name` and `type`.
 
 ```yaml
 uses:
@@ -153,23 +151,23 @@ uses:
       type: postgres
 ```
 
-Aynı ad hem `addons` hem `uses.addons` altında olamaz. Bağlanan servis addon'un **mevcut** bağlantı bilgilerini (aynı kullanıcı/şifre/veritabanı) alır; kullanım sürerken addon silinemez, kimlik bilgileri döndürülemez. Bu yeteneğin hedefte açık olduğundan emin ol; kapalıysa plan `CAPABILITY_NOT_AVAILABLE` verir.
+The same name cannot be under both `addons` and `uses.addons`. The connecting service gets the addon's **existing** connection details (the same user/password/database); while it is in use the addon cannot be deleted and the credentials cannot be rotated. Make sure this capability is open on the target; if it is closed the plan gives `CAPABILITY_NOT_AVAILABLE`.
 
 ## 7. services
 
-Her servis bir liste girdisidir. Aşağıdaki alt başlıklar sırayla.
+Every service is a list entry. The sub-headings below follow in order.
 
 ### 7.1 workload
 
-`workload: service | job | cronjob`. Hep açıkça yaz. Arka plan işleyicisi (worker) de bir `service`'tir; yalnız `ports` ve `network.public` vermezsin.
+`workload: service | job | cronjob`. Always write it explicitly. A background worker is also a `service`; you just do not give `ports` and `network.public`.
 
 ### 7.2 source
 
 ```yaml
 source:
-  repository: https://github.com/<kullanici>/<repo>.git
+  repository: https://github.com/<user>/<repo>.git
   branch: main
-  root: api            # opsiyonel: repo içinde alt klasör
+  root: api            # optional: a subfolder inside the repo
 ```
 
 ### 7.3 build
@@ -181,53 +179,53 @@ build:
   context: .
 ```
 
-Yalnız `strategy: dockerfile` vardır; imaj **kaynaktan** build edilir ve yalnız `linux/amd64` üretilir. Hazır (published) imaj stratejisi yoktur.
+Only `strategy: dockerfile` exists; the image is built **from source** and only `linux/amd64` is produced. There is no prebuilt (published) image strategy.
 
 ```yaml
-# YANLIŞ: hazır imaj
+# WRONG: a prebuilt image
 build:
   strategy: image
   image: nginx:latest
 
-# DOĞRU: ince bir Dockerfile ile kaynaktan
+# RIGHT: from source with a thin Dockerfile
 build:
   strategy: dockerfile
   dockerfile: Dockerfile
 ```
 
-Yalnız hazır imaj olarak dağıtılan bir bileşen bu Stack'e giremez; bunu açıkça belirt, sahte bir sarmalayıcı Dockerfile uydurma.
+A component distributed only as a prebuilt image cannot enter this Stack; say so plainly, do not make up a fake wrapper Dockerfile.
 
 ### 7.4 compute
 
 ```yaml
 compute:
-  plan: dz-dev          # paket ADI
-  replicas:             # yalnız service
-    mode: autoscale     # fixed (count) veya autoscale (min, max, cpuTargetPercent, memoryTargetPercent)
+  plan: dz-dev          # package NAME
+  replicas:             # service only
+    mode: autoscale     # fixed (count) or autoscale (min, max, cpuTargetPercent, memoryTargetPercent)
     min: 1
     max: 3
 ```
 
-| Paket | CPU / RAM | Aylık |
+| Package | CPU / RAM | Monthly |
 |---|---|---|
-| `dz-nano` | 0.1 / 256 Mi | ücretsiz |
+| `dz-nano` | 0.1 / 256 Mi | free |
 | `dz-dev` | 0.5 / 1 Gi | 9 USD |
 | `dz-standard` | 1 / 2 Gi | 18 USD |
 | `dz-premium` | 2 / 4 Gi | 36 USD |
 
 ```yaml
-# YANLIŞ
+# WRONG
 compute:
   package: dz-dev
 
-# DOĞRU
+# RIGHT
 compute:
   plan: dz-dev
 ```
 
-`replicas` verilmezse tek replika çalışır. `1 <= min <= max` olmalı. Job/cronjob'da `replicas` yasak.
+If `replicas` is not given a single replica runs. `1 <= min <= max` must hold. `replicas` is forbidden on job/cronjob.
 
-### 7.5 ports ve network
+### 7.5 ports and network
 
 ```yaml
 ports:
@@ -238,51 +236,51 @@ network:
   public: true
 ```
 
-- `ports` liste. Birden fazla portta tam biri `primary: true`.
-- `network.public: true` servisi internete açar; her zaman bilinçli karar. Public yapılan servis en az bir port ister.
-- Özel (public olmayan) servisin adresi başka servise **literal** yazılır; `valueFrom.service` yalnız public servislere bağlar.
+- `ports` is a list. With more than one port exactly one is `primary: true`.
+- `network.public: true` opens the service to the internet; always a deliberate decision. A service made public needs at least one port.
+- The address of a private (non-public) service is written **literally** into another service; `valueFrom.service` binds only to public services.
 
 ### 7.6 access
 
 ```yaml
 access:
-  signIn: false                   # false: site açık; true: Komuta girişi TÜM site için gerekir
-  forwardIdentity: true           # giriş yapanın kimliğini uygulamaya ilet
-  paths:                          # yalnız bu yollar Komuta girişi ister
+  signIn: false                   # false: the site is open; true: Komuta sign-in is required for the WHOLE site
+  forwardIdentity: true           # forward the identity of whoever signed in to the app
+  paths:                          # only these paths require Komuta sign-in
     - path: /ui
       signIn: true
-  # organization: false           # true (varsayılan) = kuruluştaki herkes; false = yalnız sen
-  # allowIps: ["203.0.113.0/24"]  # yalnız bu genel adresler
+  # organization: false           # true (default) = everyone in the organization; false = only you
+  # allowIps: ["203.0.113.0/24"]  # only these public addresses
 ```
 
-- Yalnız `network.public: true` servis için; job/cronjob'da yasak. `allowIps`: genel IPv4/IPv6 adresi veya host bitsiz CIDR; özel/loopback/dokümantasyon aralıkları reddedilir (`ACCESS_ALLOW_IP_NOT_PUBLIC`). `signIn` ve `allowIps` birlikte yazılırsa ikisi de gerekir.
-- **Yol bazlı koruma (önerilen).** `signIn: false` bırakıp `paths` ile yalnız panel yolunu kilitleyin; `/health`, `/bridge/`, `/mcp`, `/hook/`, `/channels/` gibi makine yolları açık kalır ve kendi token/imza korumasını taşır. Tüm site `signIn: true` iken yol girdisi gereksizdir (`ACCESS_PATH_REDUNDANT`). `organization` ve `forwardIdentity` sitede ya da bir yolda giriş ister.
-- `paths` veya `forwardIdentity` yazılmazsa onları konsol yönetir; ilk kez yazılan `paths`, konsoldaki farklı yol kurallarıyla `ACCESS_DRIFT` olarak reddedilir.
-- Bloğu hiç yazmamak koruma kararını konsola ve kuruluşun varsayılanına bırakır; `signIn: false` ve `allowIps` yok: servis açıkça herkese açık.
-- Yeni servis yaratırken koruma uygulanır; var olan servisi devralırken (Devral/Adopt) uygulanmaz, önce devral, sonraki sürümde yaz. Var olan serviste yalnız `access` değişikliği yerinde uygulanır.
+- Only for a `network.public: true` service; forbidden on job/cronjob. `allowIps`: a public IPv4/IPv6 address or a CIDR with no host bits; private/loopback/documentation ranges are rejected (`ACCESS_ALLOW_IP_NOT_PUBLIC`). If `signIn` and `allowIps` are written together both are required.
+- **Per-path protection (recommended).** Leave `signIn: false` and lock only the panel path with `paths`; machine paths such as `/health`, `/bridge/`, `/mcp`, `/hook/`, `/channels/` stay open and carry their own token/signature protection. When the whole site is `signIn: true` a path entry is redundant (`ACCESS_PATH_REDUNDANT`). `organization` and `forwardIdentity` require sign-in on the site or on a path.
+- If `paths` or `forwardIdentity` is not written, the console manages them; `paths` written for the first time are rejected as `ACCESS_DRIFT` if they differ from the path rules in the console.
+- Not writing the block at all leaves the protection decision to the console and the organization's default; with `signIn: false` and no `allowIps`: the service is explicitly open to everyone.
+- Protection is applied when a new service is created; it is not applied when adopting an existing service (Adopt), adopt first and write it in the next version. On an existing service only an `access` change is applied in place.
 
-**Manifestte olmayanlar**, yalnız konsoldan/MCP'den ayarlanır: girişsiz açık yollar ve webhook imzaları, yalnız seçili kişilere açık sayfalar, kişi/kuruluş paylaşımları, makineler için servis token'ları, özel ağ izinleri.
+**Not in the manifest**, set only from the console/MCP: paths open without sign-in and webhook signatures, pages open only to selected people, person/organization shares, service tokens for machines, private network permissions.
 
-### 7.6.1 notes ve outputs
+### 7.6.1 notes and outputs
 
 ```yaml
 notes: |
-  Panele servis adresinin sonuna /ui/ ekleyin.
+  Add /ui/ to the end of the service address to reach the panel.
 outputs:
   - label: Panel
     value: "{{services.web.url}}ui/"
 ```
 
-Yayın başarıyla bitince konsol bunları "Kurulum notları" altında gösterir. Düz metin; sır koymayın. `notes` en çok 4000 karakter; `outputs` en çok 20 girdi (`label` ≤ 80, `value` ≤ 500). Yalnız `{{services.<ad>.url}}` ve `{{services.<ad>.host}}` yer tutucuları vardır; servis bu manifestte ve `network.public: true` olmalıdır.
+When a release finishes successfully the console shows these under "Setup notes". Plain text; do not put secrets. `notes` is at most 4000 characters; `outputs` at most 20 entries (`label` ≤ 80, `value` ≤ 500). Only the `{{services.<name>.url}}` and `{{services.<name>.host}}` placeholders exist; the service must be in this manifest and `network.public: true`.
 
-> **Dikkat: `signIn: true` TÜM siteyi kilitler.** n8n, MCP istemcisi (Claude Desktop), webhook gönderen siteler ve başka stack'ler kapıda kalır. Panel + makine yolu (`/bridge`, `/mcp`, `/hook`) olan servise yazma. Doğru model: yol bazlı kural (Komuta girişi yalnız panel yoluna; makine yolları kendi token/HMAC'iyle açık; konsol/MCP ile ayarlanır, **canlıda denenmedi**) veya uygulamanın kendi parolası. Telegram gibi dışarı doğru çalışan botlar bu korumadan etkilenmez. Tam model, makineleri bağlama yolları ve hangilerinin doğrulandığı: [GUVENLIK.md](GUVENLIK.md#4-erişim-ve-güvenlik-modeli).
+> **Warning: `signIn: true` locks the WHOLE site.** n8n, an MCP client (Claude Desktop), sites that send webhooks and other stacks are left at the door. Do not write it on a service that has a panel + machine paths (`/bridge`, `/mcp`, `/hook`). The right model: a per-path rule (Komuta sign-in only on the panel path; machine paths open with their own token/HMAC; set via console/MCP, **not tried in production**) or the app's own password. Bots that work outward, like Telegram, are not affected by this protection. The full model, the ways to connect machines and which of them were verified: [SECURITY.md](SECURITY.md#4-access-and-security-model).
 
 ```yaml
-# YANLIŞ: webhook alan, n8n/MCP ile konuşan servis
+# WRONG: a service that receives webhooks and talks to n8n/MCP
 access:
   signIn: true
 
-# DOĞRU: access yazma; uygulamanın kendi kimliği (BRIDGE_TOKEN, HOOK_SECRET, panel parolası) korur
+# RIGHT: do not write access; the app's own identity (BRIDGE_TOKEN, HOOK_SECRET, panel password) protects
 ```
 
 ### 7.7 storage
@@ -294,19 +292,19 @@ storage:
     plan: Free
 ```
 
-- Planlar (katalogdaki görünen ad): `Free` (1 GB, ücretsiz), `Small` (10 GB), `Medium` (50 GB), `Large` (200 GB). tradegram gibi çalışan manifestler bu görünen adı kullanır.
-- Depolama **servise özeldir**. İki servis aynı diski paylaşamaz; ayrı disk bildir (her biri kendi yolunda) veya ortak veriyi addon'da tut.
-- Job/cronjob'da `storage` yasak.
+- Plans (the display name in the catalog): `Free` (1 GB, free), `Small` (10 GB), `Medium` (50 GB), `Large` (200 GB). Working manifests such as tradegram use this display name.
+- Storage is **per service**. Two services cannot share a disk; declare separate disks (each at its own path) or keep shared data in an addon.
+- `storage` is forbidden on job/cronjob.
 
 ```yaml
-# YANLIŞ: aynı disk iki servis
+# WRONG: the same disk on two services
 services:
   - name: web
-    storage: [{name: ortak, mountPath: /d, plan: Free}]
+    storage: [{name: shared, mountPath: /d, plan: Free}]
   - name: worker
-    storage: [{name: ortak, mountPath: /d, plan: Free}]
+    storage: [{name: shared, mountPath: /d, plan: Free}]
 
-# DOĞRU: servis başına ayrı disk (veya veriyi veritabanında tut)
+# RIGHT: a separate disk per service (or keep the data in the database)
 ```
 
 ### 7.8 health
@@ -325,13 +323,13 @@ health:
     port: 8080
 ```
 
-- Anahtarlar: `readiness`, `liveness`, `startup`. `type`: `httpGet`, `tcpSocket`, `exec` (**`http` değil**).
-- `httpGet`: `path` **ve** `port` ikisi şart. `tcpSocket`: `port`. `exec`: `command` listesi.
-- İsteğe bağlı: `initialDelaySeconds`, `periodSeconds`, `timeoutSeconds`, `successThreshold`, `failureThreshold`, `scheme`, `enabled`.
-- Job/cronjob'da yasak.
+- Keys: `readiness`, `liveness`, `startup`. `type`: `httpGet`, `tcpSocket`, `exec` (**not `http`**).
+- `httpGet`: both `path` **and** `port` are required. `tcpSocket`: `port`. `exec`: a `command` list.
+- Optional: `initialDelaySeconds`, `periodSeconds`, `timeoutSeconds`, `successThreshold`, `failureThreshold`, `scheme`, `enabled`.
+- Forbidden on job/cronjob.
 
 ```yaml
-# YANLIŞ                      # DOĞRU
+# WRONG                       # RIGHT
 readiness:                    readiness:
   type: http                    type: httpGet
   port: 8080                    path: /health
@@ -342,40 +340,40 @@ readiness:                    readiness:
 
 ```yaml
 env:
-  - name: LOG_LEVEL            # düz değer
+  - name: LOG_LEVEL            # plain value
     value: info
-  - name: BRIDGE_TOKEN         # sır
+  - name: BRIDGE_TOKEN         # secret
     sensitive: true
     valueFrom:
       secret: bridge-token
-  - name: DB_HOST              # addon değeri
+  - name: DB_HOST              # addon value
     valueFrom:
       addon:
         name: ornek-db
         property: host
-  - name: WEB_URL              # başka servisin adresi
+  - name: WEB_URL              # another service's address
     valueFrom:
       service:
         name: web
         property: url
 ```
 
-Kurallar:
+Rules:
 
-1. `env` bir **liste**dir. Girdi: `name` + (`value` **veya** `valueFrom`). İkisi birden hata.
-2. Değerler **literaldir**: interpolasyon, birleştirme, şablon yok. Birleşik bir adres (`redis://user:pass@host:6379/0`) gerekiyorsa parçaları ayrı bağla, uygulamanın içinde birleştir. Köprü değişkenleri için `stack_kit` parçalıları doğrudan okur (`BRIDGE_<AD>_URL` + `BRIDGE_<AD>_TOKEN`, `WEBHOOKS_OUT_URL` + `WEBHOOKS_OUT_SECRET`).
-3. **Hassas ad kuralı:** adı kimlik bilgisi gibi okunan (`...TOKEN`, `...API_KEY`, `...SECRET`, `...PASSWORD`) değişken **inline `value` taşıyamaz**; `secrets` + `valueFrom.secret` ile bağlanır. Frontend'e gömülen "yayınlanabilir anahtar" bile bu adlarla yazılıyorsa bir Stack'te ifade edilemez; adı değiştir veya bunun olmadığını dürüstçe yaz.
-4. addon `password` veya `connectionString` bağlaması **`sensitive: true`** ister. `host/port/user/database` gerekmez.
-5. `valueFrom.addon`: `{name, property, endpoint, database}`. `property`: `host port database user password connectionString caCert`. `endpoint`: `private` (varsayılan) veya `public`. `connectionString` biçimini Komuta belirler, biçime güvenme; parçaları bağlayıp uygulamada birleştir. Addon'un ürettiği değer **asla** `prompt` sırrı yapılmaz.
-6. `valueFrom.service`: `{name, property: url|host}`. Hedef servis `network.public: true` olmalı. Başka Stack'in servisi: `{stack, name, property}`; o Stack'in var olması, servisi çalıştırması ve public olması plan'da denetlenir.
-7. `buildTime: true` değeri imaj build'ine de verir (`NEXT_PUBLIC_*`, `VITE_*` gibi bundler'ın içine gömdükleri). Yalnız gizli olmayan değerler olabilir.
+1. `env` is a **list**. Entry: `name` + (`value` **or** `valueFrom`). Both together is an error.
+2. Values are **literal**: no interpolation, concatenation or templating. If you need a combined address (`redis://user:pass@host:6379/0`), bind the parts separately and combine them inside the app. For bridge variables `stack_kit` reads the split variables directly (`BRIDGE_<NAME>_URL` + `BRIDGE_<NAME>_TOKEN`, `WEBHOOKS_OUT_URL` + `WEBHOOKS_OUT_SECRET`).
+3. **The sensitive-name rule:** a variable whose name reads like a credential (`...TOKEN`, `...API_KEY`, `...SECRET`, `...PASSWORD`) **cannot carry an inline `value`**; it is bound with `secrets` + `valueFrom.secret`. Even a "publishable key" embedded in a frontend cannot be expressed in a Stack if it is written with these names; change the name or state plainly that this is not available.
+4. An addon `password` or `connectionString` binding requires **`sensitive: true`**. `host/port/user/database` do not.
+5. `valueFrom.addon`: `{name, property, endpoint, database}`. `property`: `host port database user password connectionString caCert`. `endpoint`: `private` (default) or `public`. The `connectionString` format is decided by Komuta, do not rely on the format; bind the parts and combine them in the app. A value the addon produces is **never** made a `prompt` secret.
+6. `valueFrom.service`: `{name, property: url|host}`. The target service must be `network.public: true`. Another Stack's service: `{stack, name, property}`; that the Stack exists, runs the service and that it is public is checked in the plan.
+7. `buildTime: true` also gives the value to the image build (what bundlers embed, like `NEXT_PUBLIC_*`, `VITE_*`). Only non-secret values are allowed.
 
 ```yaml
-# YANLIŞ: hassas ad + inline değer
+# WRONG: a sensitive name + an inline value
 - name: OPENAI_API_KEY
   value: abc123
 
-# DOĞRU
+# RIGHT
 secrets:
   - name: openai-api-key
     source: prompt
@@ -388,11 +386,11 @@ secrets:
 ```
 
 ```yaml
-# YANLIŞ: addon şifresi sensitive'siz
+# WRONG: an addon password without sensitive
 - name: DB_PASSWORD
   valueFrom: {addon: {name: ornek-db, property: password}}
 
-# DOĞRU
+# RIGHT
 - name: DB_PASSWORD
   sensitive: true
   valueFrom: {addon: {name: ornek-db, property: password}}
@@ -405,29 +403,29 @@ autoDeploy:
   enabled: true
 ```
 
-Dala (branch) push edilince yeniden build ve deploy. Job/cronjob için de verilebilir. Bekleme süresi ve commit-mesajı atlama alanları şu an plan'da reddedilir.
+Rebuild and deploy on a push to the branch. It can also be given for job/cronjob. The wait-time and commit-message-skip fields are currently rejected in the plan.
 
-### 7.11 Job ve CronJob
+### 7.11 Job and CronJob
 
-Job/cronjob trafik almaz ve replika ölçeklemez. Bu yüzden **yasak**: `storage`, `health`, `ports`, `compute.replicas`, `rollout`, `network.public: true`, route'lar, `access`.
+A job/cronjob receives no traffic and does not scale replicas. That is why these are **forbidden**: `storage`, `health`, `ports`, `compute.replicas`, `rollout`, `network.public: true`, routes, `access`.
 
 ```yaml
-- name: gecelik-temizlik
+- name: nightly-cleanup
   workload: cronjob
   source: {...}
   build: {...}
   compute: {plan: dz-nano}
   schedule:
-    cron: "0 3 * * *"          # cronjob için ZORUNLU
+    cron: "0 3 * * *"          # REQUIRED for cronjob
     timeZone: Europe/Istanbul
   execution:
-    restartPolicy: OnFailure   # veya Never
+    restartPolicy: OnFailure   # or Never
     backoffLimit: 2
     command: ["python"]
     args: ["-m", "app.temizlik"]
 ```
 
-- `schedule` yalnız cronjob'da, `execution` yalnız job/cronjob'da. `schedule.concurrencyPolicy` şu an plan'da reddedilir (kullanma).
+- `schedule` only on a cronjob, `execution` only on a job/cronjob. `schedule.concurrencyPolicy` is currently rejected in the plan (do not use it).
 
 ## 8. domains
 
@@ -437,52 +435,52 @@ domains:
     service: web
 ```
 
-Hedef servis `network.public: true` olmalı. Yayından sonra DNS kayıtlarını konsol söyler. Alan adını manifest'te yazmak yerine yayın sonrasında panelden de ekleyebilirsin.
+The target service must be `network.public: true`. After release the console tells you the DNS records. Instead of writing the domain in the manifest you can also add it from the console after release.
 
-## 9. Hata kod → çözüm tablosu
+## 9. Error code → fix table
 
-Konsol yan paneli `path` + `code` + `message` gösterir. Aşağıdaki ilk 14 kod Komuta MCP doğrulamasında gözlendi; kalanlar Komuta'nın yayımladığı manifest başvurusundan alındı. `tools/validate_stack.py` aynı kodların çoğunu yerelde üretir.
+The console side panel shows `path` + `code` + `message`. The first 14 codes below were observed in Komuta MCP validation; the rest were taken from the manifest reference Komuta published. `tools/validate_stack.py` produces most of the same codes locally.
 
-| Kod | Anlamı | Çözüm |
+| Code | Meaning | Fix |
 |---|---|---|
-| `UNKNOWN_OR_INVALID_FIELD` | Bilinmeyen alan veya yanlış tür; mesajda satır/sütun var. Liste yerine harita yazmak da bunu verir. | Belirtilen satırdaki alanı bu rehberdeki ada çevir; liste mi harita mı kontrol et. |
-| `HTTP_PROBE_TARGET_REQUIRED` | `httpGet` probe'da `path` veya `port` yok. | İkisini de yaz. |
-| `PROBE_TYPE_INVALID` | `type` geçersiz (`http` yazılmış). | `httpGet`, `tcpSocket` veya `exec`. |
-| `SECRET_VALUE_NOT_ALLOWED` | Hassas adlı değişkende inline `value`. | `secrets` + `valueFrom.secret`. |
-| `ADDON_REFERENCE_NOT_FOUND` | `valueFrom.addon.name` tanımsız. | Adı `addons` veya `uses.addons` altında tanımla / düzelt. |
-| `ADDON_PASSWORD_MUST_BE_SENSITIVE` | addon şifre/connectionString `sensitive: true`'suz. | `sensitive: true` ekle. |
-| `SECRET_REFERENCE_NOT_FOUND` | `valueFrom.secret` tanımsız bir sırra işaret ediyor. | `secrets` listesine ekle veya adı düzelt. |
-| `ENV_VALUE_CONFLICT` | `value` ve `valueFrom` birlikte. | Birini sil. |
-| `STORAGE_WORKLOAD_UNSUPPORTED` | job/cronjob'da `storage`. | Sil; kalıcı veri gerekiyorsa servis veya addon kullan. |
-| `HEALTH_WORKLOAD_UNSUPPORTED` | job/cronjob'da `health`. | Sil. |
-| `PORTS_WORKLOAD_UNSUPPORTED` | job/cronjob'da `ports`. | Sil. |
-| `REPLICAS_WORKLOAD_UNSUPPORTED` | job/cronjob'da `compute.replicas`. | Sil. |
-| `PUBLIC_NETWORK_WORKLOAD_UNSUPPORTED` | job/cronjob'da `network.public: true`. | Sil. |
-| `SCHEDULE_REQUIRED` | cronjob'da `schedule.cron` yok. | `schedule: {cron: "0 3 * * *"}`. |
-| `ROLLOUT_WORKLOAD_UNSUPPORTED` | job/cronjob'da `rollout`. | Sil. |
-| `SERVICE_REFERENCE_NOT_PUBLIC` | `valueFrom.service` public olmayan servise. | Hedefi `network.public: true` yap veya adresi literal yaz. |
-| `SERVICE_REFERENCE_STACK_NOT_FOUND` | `valueFrom.service.stack` adlı Stack yok. | Önce o Stack'i yayınla / adı düzelt. |
-| `SERVICE_REFERENCE_NOT_FOUND` | O Stack o servisi çalıştırmıyor. | Servis adını düzelt. |
-| `DOMAIN_REQUIRES_PUBLIC_SERVICE` | Alan adı public olmayan servise. | `network.public: true`. |
-| `REPLICAS_MODE_INVALID` / `REPLICAS_RANGE_INVALID` | `mode` veya `1 <= min <= max` hatalı. | `fixed`+`count` veya `autoscale`+`min`+`max`. |
-| `BUILD_TIME_SECRET_NOT_ALLOWED` | Gizli değer `buildTime`. | Yalnız runtime bırak. |
-| `BUILD_TIME_PREFIX_NOT_STAGED` (uyarı) | `NEXT_PUBLIC_*` gibi ad runtime-only. | Gizli değilse `buildTime: true`. |
-| `ACCESS_ALLOW_IP_NOT_PUBLIC` | `allowIps` özel/yerel aralık. | Genel IPv4/IPv6 veya host bitsiz CIDR. |
-| `CAPABILITY_NOT_AVAILABLE` | Alan parse oluyor ama hedefte kapalı (plan aşaması). | Alanı çıkar veya platform desteğini bekle. |
-| `OWNERSHIP_CONFLICT` | Addon'u başka Stack yönetiyor. | `uses.addons` ile yalnız bağlan veya kendi addon'unu yarat. |
-| `ProjectNotFound` (plan) | `target.project` panelde yok. | Projeyi panelde oluştur, adı yaz. |
+| `UNKNOWN_OR_INVALID_FIELD` | Unknown field or wrong type; the message has the line/column. Writing a map instead of a list also gives this. | Change the field on the given line to the name in this guide; check list vs map. |
+| `HTTP_PROBE_TARGET_REQUIRED` | No `path` or `port` on an `httpGet` probe. | Write both. |
+| `PROBE_TYPE_INVALID` | `type` is invalid (`http` was written). | `httpGet`, `tcpSocket` or `exec`. |
+| `SECRET_VALUE_NOT_ALLOWED` | An inline `value` on a sensitive-named variable. | `secrets` + `valueFrom.secret`. |
+| `ADDON_REFERENCE_NOT_FOUND` | `valueFrom.addon.name` is undefined. | Define/fix the name under `addons` or `uses.addons`. |
+| `ADDON_PASSWORD_MUST_BE_SENSITIVE` | An addon password/connectionString without `sensitive: true`. | Add `sensitive: true`. |
+| `SECRET_REFERENCE_NOT_FOUND` | `valueFrom.secret` points to an undefined secret. | Add it to the `secrets` list or fix the name. |
+| `ENV_VALUE_CONFLICT` | `value` and `valueFrom` together. | Delete one. |
+| `STORAGE_WORKLOAD_UNSUPPORTED` | `storage` on a job/cronjob. | Delete it; if you need persistent data use a service or an addon. |
+| `HEALTH_WORKLOAD_UNSUPPORTED` | `health` on a job/cronjob. | Delete it. |
+| `PORTS_WORKLOAD_UNSUPPORTED` | `ports` on a job/cronjob. | Delete it. |
+| `REPLICAS_WORKLOAD_UNSUPPORTED` | `compute.replicas` on a job/cronjob. | Delete it. |
+| `PUBLIC_NETWORK_WORKLOAD_UNSUPPORTED` | `network.public: true` on a job/cronjob. | Delete it. |
+| `SCHEDULE_REQUIRED` | No `schedule.cron` on a cronjob. | `schedule: {cron: "0 3 * * *"}`. |
+| `ROLLOUT_WORKLOAD_UNSUPPORTED` | `rollout` on a job/cronjob. | Delete it. |
+| `SERVICE_REFERENCE_NOT_PUBLIC` | `valueFrom.service` to a non-public service. | Make the target `network.public: true` or write the address literally. |
+| `SERVICE_REFERENCE_STACK_NOT_FOUND` | There is no Stack with the name in `valueFrom.service.stack`. | Publish that Stack first / fix the name. |
+| `SERVICE_REFERENCE_NOT_FOUND` | That Stack does not run that service. | Fix the service name. |
+| `DOMAIN_REQUIRES_PUBLIC_SERVICE` | A domain on a non-public service. | `network.public: true`. |
+| `REPLICAS_MODE_INVALID` / `REPLICAS_RANGE_INVALID` | `mode` or `1 <= min <= max` is wrong. | `fixed`+`count` or `autoscale`+`min`+`max`. |
+| `BUILD_TIME_SECRET_NOT_ALLOWED` | A secret value as `buildTime`. | Leave it runtime only. |
+| `BUILD_TIME_PREFIX_NOT_STAGED` (warning) | A name like `NEXT_PUBLIC_*` is runtime-only. | If it is not secret, `buildTime: true`. |
+| `ACCESS_ALLOW_IP_NOT_PUBLIC` | `allowIps` is a private/local range. | A public IPv4/IPv6 or a CIDR with no host bits. |
+| `CAPABILITY_NOT_AVAILABLE` | The field parses but is closed on the target (plan stage). | Remove the field or wait for platform support. |
+| `OWNERSHIP_CONFLICT` | Another Stack manages the addon. | Only connect with `uses.addons` or create your own addon. |
+| `ProjectNotFound` (plan) | `target.project` is not in the console. | Create the project in the console, write its name. |
 
-"Temiz doğrulama" tek başına yeşil ışık değildir: yinelenen adlar, çözülmeyen referanslar, bağımlılık döngüleri, kaynak sınırı ve yetenek uygunluğu plan aşamasında karara bağlanır.
+"Clean validation" alone is not a green light: duplicate names, unresolved references, dependency cycles, resource limits and capability availability are decided at the plan stage.
 
-## 10. Şu an ifade edilemeyenler
+## 10. What cannot be expressed right now
 
-| İstek | Durum |
+| Request | Status |
 |---|---|
-| Proje oluşturma | Stack yapamaz; projeyi panelde aç. |
-| Hazır imajla bileşen | Yok; Dockerfile ile kaynaktan build. |
-| İki servis tek disk | Yok; disk servise özel. |
-| Başka Stack'in addon'unda kendi veritabanı/kimliği | Yok; yalnız `uses.addons` mevcut kimlik, veya addon sahibinin açtığı ek veritabanı. |
-| Var olan addon'u manifest'ten değiştirme | Silip yeniden yaratma gerekir (veri gider). |
-| Addon yedekleme, gözlemlenebilirlik (SLO/alarm/pano), `cooldownSeconds`, job `concurrencyPolicy` | Parse olur, plan'da `CAPABILITY_NOT_AVAILABLE`. |
+| Creating a project | A stack cannot; open the project in the console. |
+| A component with a prebuilt image | Not available; build from source with a Dockerfile. |
+| One disk for two services | Not available; the disk is per service. |
+| Your own database/identity in another Stack's addon | Not available; only `uses.addons` the existing identity, or an extra database the addon owner opened. |
+| Changing an existing addon from the manifest | Requires delete and recreate (the data goes). |
+| Addon backup, observability (SLO/alarm/dashboard), `cooldownSeconds`, job `concurrencyPolicy` | Parses, `CAPABILITY_NOT_AVAILABLE` in the plan. |
 
-Kaynak: hedefin canlı yetenek listesi bu tabloyu değiştirebilir; yetenek listesi ve plan her zaman kazanır.
+Source: the target's live capability list can change this table; the capability list and the plan always win.

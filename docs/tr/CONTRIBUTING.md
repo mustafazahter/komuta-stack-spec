@@ -1,8 +1,6 @@
-# Katkı rehberi
+[English](../CONTRIBUTING.md) · Türkçe
 
-> EN: How to contribute to stack-spec: keep every rule verified against Komuta and add a test per rule.
-> Run the validator on template/ and examples/ before sending a change.
-> No secrets; docs are Turkish first, each with a three-line English summary.
+# Katkı rehberi
 
 ## Ne katkı olur?
 
@@ -17,7 +15,7 @@
 2. **Test şart.** Doğrulayıcı kuralı = en az bir geçen, bir kalan test.
 3. **Sır yok.** Sahte değerleri test içinde çalışma zamanında üret (repoda token benzeri dizgi tutma); gerekirse satıra `stack-spec: ignore-secret` yaz.
 4. **Komuta iç işleyişini anlatma.** Yalnız kullanıcıya dönük `komuta.yaml` alanları.
-5. Belgeler TR ana; her `docs/*.md` dosyasının başında 3 satırlık EN özet.
+5. **Dil kuralı.** `README.md` ve `docs/` içindeki her dosya İngilizcedir; Türkçe çeviriler `README.tr.md` ve `docs/tr/` içindedir (her belgenin ilk satırı ikisi arasında geçiş yapar). Ajan dosyaları (`CLAUDE.md`, `AGENTS.md`, beceriler) yalnız İngilizcedir. Bkz. [README-STANDARD.md](README-STANDARD.md).
 
 ## Yerel kurulum
 

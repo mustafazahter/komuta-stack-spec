@@ -1,8 +1,8 @@
+[English](../DEVELOPER.md) · Türkçe
+
 # Geliştirici alanı
 
-> EN: Developer guide for <STACK-NAME>. Add tools under plugins/, test them, redeploy.
-> Rules: no secrets in git, keep confirm=True on side-effect tools.
-> Fill the <...> markers before use.
+<STACK-ADI> için geliştirici rehberi. Bu, isteğe bağlı komuta-stack-kit'li (`stack_kit/`, `plugins/`) yerleşim için geçerlidir; kit'siz bir stack'te `plugins/` klasörü yoktur.
 
 ## Araç ekleme
 

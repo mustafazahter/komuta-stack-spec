@@ -1,25 +1,25 @@
-# CLAUDE.md — <STACK-ADI>
+# CLAUDE.md — <STACK-NAME>
 
-<!-- Stack repoları bu şablonu doldurur. Kısa tut; doğrulanmamış komut yazma. -->
+<!-- Stack repos fill in this template. Keep it short; do not write unverified commands. -->
 
-## Harita
+## Map
 
-- `komuta.yaml`  Komuta manifest'i (tek dosya; sır yok)
-- `src/app/`     çekirdek (`stack_kit.run()`)
-- `stack_kit/`   komuta-stack-kit'ten VENDOR edilmiş köprü (elle düzenleme)
-- `plugins/`     geliştirici araçları (açılışta yüklenir)
+- `komuta.yaml`  the Komuta manifest (single file; no secrets)
+- `src/app/`     core (`stack_kit.run()`)
+- `stack_kit/`   VENDORED bridge from komuta-stack-kit (do not edit by hand); OPTIONAL: remove it with `plugins/` if you do not need tools/bridge/MCP
+- `plugins/`     developer tools (loaded at startup)
 - `tests/`       pytest
-- `.claude/skills/`  bu repoya özel beceriler
+- `.claude/skills/`  skills specific to this repo
 
-## Komutlar (hepsi doğrulandı)
+## Commands (all verified)
 
 - Test: `python -m pytest -q tests`
-- Köprü/plugin durumu: `python -m stack_kit doctor`
-- Kit güncelle (kit reposunda): `scripts/sync-kit.sh <bu-repo> --skills`
-- Manifest/repo denetimi: `python <stack-spec>/tools/validate_stack.py .`
+- Bridge/plugin status: `python -m stack_kit doctor`
+- Update the kit (in the kit repo): `scripts/sync-kit.sh <this-repo> --skills`
+- Manifest/repo check: `python <stack-spec>/tools/validate_stack.py .`
 
-## Asla yapma
+## Never do
 
-- Sır, token, chat id, e-posta commit'leme.
-- `confirm=True` korumasını kaldırma veya gevşetme.
-- <STACK-OZEL-YASAKLAR>
+- Do not commit secrets, tokens, chat ids or emails.
+- Do not remove or loosen the `confirm=True` protection.
+- <STACK-SPECIFIC-PROHIBITIONS>

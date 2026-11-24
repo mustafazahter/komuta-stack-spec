@@ -1,8 +1,6 @@
-# MCP ajanıyla kurulum
+[English](../SETUP-WITH-MCP.md) · Türkçe
 
-> EN: Install a stack by handing it to an MCP-capable agent (Claude Code, etc.) connected to Komuta.
-> The agent reads komuta.yaml, validates it, shows the plan, asks for your approval, and sends secrets
-> through a one-time secure form (never through chat). You approve every paid or public resource.
+# MCP ajanıyla kurulum
 
 Komuta MCP'ye bağlı bir ajan (örn. Claude Code) stack'i senin yerine hazırlayıp yayınlayabilir. Sen kararları verirsin; sırlar sohbete yazılmaz.
 

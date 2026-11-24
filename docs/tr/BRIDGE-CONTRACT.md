@@ -1,10 +1,10 @@
+[English](../BRIDGE-CONTRACT.md) · Türkçe
+
 # Köprü sözleşmesi (protokol v1)
 
-> EN: The bridge contract every stack speaks: env vars (incl. split BRIDGE_<NAME>_URL/_TOKEN and WEBHOOKS_OUT_URL/_SECRET),
-> auth, tool definitions, HTTP endpoints (/health, /bridge/manifest, /bridge/call, /hook, /bridge/events, /mcp), signed webhooks.
-> Implemented by stack_kit (vendored into every stack). The curl examples were run against a real stack built from template/.
-
 Köprü, bir stack'in **araçlarını** başka stack'lere, n8n'e, scriptlere ve MCP istemcilerine (Claude Desktop gibi) açan küçük bir HTTP sözleşmesidir. Aynı sözleşmeyi konuşan her stack birbirine bağlanır. Sözleşmeyi `stack_kit` uygular (stack'e vendor edilir, `stack_kit/VENDORED.txt` sürümü söyler); stack yazarı yalnız araç tanımlar. Kitin kendi başvurusu: komuta-stack-kit `docs/PROTOCOL.md` ve `docs/API.md`.
+
+Bu belge sözleşmenin kaynağıdır ve bu repoda (komuta-stack-spec) durur; isteğe bağlı komuta-stack-kit ona uyar. Kit kullanmayan bir stack aynı sözleşmeyi konuşabilir (bkz. [Kit şart mı? Hayır.](WHAT-IS-A-STACK.md#kit-şart-mı-hayır)).
 
 > Bu belgedeki `curl` ve imza komutları, `template/` içinden ayağa kaldırılan gerçek bir stack'e (`python -m app.main`) karşı çalıştırılıp çıktıları doğrulanmıştır.
 
@@ -270,4 +270,4 @@ python -m stack_kit gate rotate hook-secret
 python -m stack_kit gate revoke token           # token | hook-secret
 ```
 
-Başlangıç değeri: env, sonra kalıcı durum (`DATA_DIR/bridge-gate.json`, izin 600), sonra varsayılan (hepsi açık). Kapı token'ı yalnız özet olarak saklanır ve bir kez gösterilir; env `BRIDGE_TOKEN` ayrıca geçerlidir. `disable mcp` sonrası `/mcp` 404, `/bridge/manifest` 200 döndüğü bir stack'te denendi. Kullanmadığın yüzeyi kapat; model için bkz. [GUVENLIK.md](GUVENLIK.md#5-köprü-kapısı-bridgegate). Panelden yönetim isteğe bağlıdır: [PANEL-ISTEGE-BAGLI.md](PANEL-ISTEGE-BAGLI.md).
+Başlangıç değeri: env, sonra kalıcı durum (`DATA_DIR/bridge-gate.json`, izin 600), sonra varsayılan (hepsi açık). Kapı token'ı yalnız özet olarak saklanır ve bir kez gösterilir; env `BRIDGE_TOKEN` ayrıca geçerlidir. `disable mcp` sonrası `/mcp` 404, `/bridge/manifest` 200 döndüğü bir stack'te denendi. Kullanmadığın yüzeyi kapat; model için bkz. [SECURITY.md](SECURITY.md#5-köprü-kapısı-bridgegate). Panelden yönetim isteğe bağlıdır: [OPTIONAL-PANEL.md](OPTIONAL-PANEL.md).
