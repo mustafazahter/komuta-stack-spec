@@ -29,7 +29,7 @@
 
 ## Kit şart mı? Hayır.
 
-**Hayır.** Bir stack yalnız `komuta.yaml` + `Dockerfile` ile Komuta'da yayınlanabilir. Doğrulayıcı kitin yapısını denetlemez (sır taraması yine her dosyayı kapsar); ondan geçmek için stack iki README'yi, `LICENSE` ve `.env.example` dosyasını da taşır.
+**Kit isteğe bağlıdır.** Bir stack yalnız `komuta.yaml` + `Dockerfile` ile Komuta'da yayınlanabilir. Doğrulayıcı kitin yapısını denetlemez (sır taraması yine her dosyayı kapsar); ondan geçmek için stack iki README'yi, `LICENSE` ve `.env.example` dosyasını da taşır.
 
 Kit'siz minimal yerleşim:
 

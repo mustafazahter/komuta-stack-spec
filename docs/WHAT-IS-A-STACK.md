@@ -8,7 +8,7 @@ A **stack** is a public Git repo that carries everything needed to run one produ
 
 - `komuta.yaml`: defines the services, disks, databases, secrets and domains **in a single file**.
 - `Dockerfile`: Komuta builds the image from this file, from source.
-- The READMEs: say plainly what it is, how it is installed and what is not verified (`README.md` English, `README.tr.md` Turkish).
+- The READMEs: say plainly what it is, how it is installed and what is good to know (scope, what to verify) (`README.md` English, `README.tr.md` Turkish).
 - `plugins/`: the developer area, **if you use the optional komuta-stack-kit**. Whoever forks it adds tools here.
 - The bridge: a small HTTP contract that exposes the stack's tools to other stacks, n8n and MCP. The kit implements it for you; you can also implement it yourself.
 
@@ -27,7 +27,7 @@ flowchart LR
 
 ## Is the kit required? No.
 
-**No.** The komuta-stack-kit is optional.
+The komuta-stack-kit is **optional**.
 
 - A stack is **deployable on Komuta with only `komuta.yaml` + `Dockerfile`**. `tools/validate_stack.py` additionally expects both READMEs, `LICENSE` and `.env.example`, but it never checks the kit's structure: `stack_kit/` and `plugins/` are optional. Its secret scan still reads every file, kit files included.
 - The kit (`stack_kit/`, vendored from komuta-stack-kit) is for projects that want **tools/plugins, bridges, MCP, the confirm flow and optional channel modules (Telegram/webhook)**. You take only the modules you need.
@@ -60,19 +60,19 @@ See [ANATOMY.md](ANATOMY.md) for the full list of required and recommended files
 | "How do I install this?" | Paste one file, see the plan, approve. |
 | "Can I change it to suit me?" | Fork it; with the kit add a tool under `plugins/`, without it change your own code. |
 | "Can I connect two products?" | They speak the same bridge contract. |
-| "Can my secrets leak into the repo?" | No: the secret value does not sit in the manifest, it is entered in the secure form. |
+| "Where do my secrets go?" | Into the one-time secure form; the manifest only says how each secret is provided. |
 
-## What it is not
+## Scope
 
-- It is not a package manager; installation is done by Komuta's plan/apply.
-- It does not distribute prebuilt images; everything is built from source.
-- It does not document Komuta's internals; it describes only the user-facing `komuta.yaml` fields.
+- Komuta installs a stack with its plan/apply.
+- Every image is built from source with the stack's Dockerfile.
+- This repo describes the user-facing `komuta.yaml` fields.
 
 ## Overview of installation
 
 In the Komuta console (`console.komuta.io/stacks/new`), paste the contents of the repo's `komuta.yaml` into the **komuta.yaml** box (or upload the file) and press **Create plan**. A dialog ("Choose where this Stack goes") asks only for what the YAML leaves open: the project, the Git and registry connections, the repo. You do not have to fill in the placeholders first (details: [KOMUTA-YAML.md](KOMUTA-YAML.md#21-placeholders-and-the-consoles-questions)). Then review the plan, approve, **Publish**. Nothing runs until you approve the plan.
 
-A stack repo can also offer an install link: `https://console.komuta.io/stacks/new?template=<GitHub file link>` opens the "Install from a template" card and loads the file into the editor. It works only for a public GitHub `.yaml`/`.yml` file, not for a private repo. You still review the YAML and approve the plan (see [README-STANDARD.md](README-STANDARD.md)).
+A stack repo can also offer an install link: `https://console.komuta.io/stacks/new?template=<GitHub file link>` opens the "Install from a template" card and loads the file into the editor. It serves public GitHub `.yaml`/`.yml` files; for a private repo, paste `komuta.yaml` as above. Either way you review the YAML and approve the plan (see [README-STANDARD.md](README-STANDARD.md)).
 
 Alternatively hand it to an MCP agent (see [SETUP-WITH-MCP.md](SETUP-WITH-MCP.md)).
 

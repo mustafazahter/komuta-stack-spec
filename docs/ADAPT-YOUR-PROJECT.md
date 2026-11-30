@@ -26,11 +26,11 @@ Easy path: copy the `template/` folder into a new repo and put your own code und
 cp -R template/ ../my-stack && cd ../my-stack
 ```
 
-The template includes the optional `stack_kit/` (see [Is the kit required? No.](WHAT-IS-A-STACK.md#is-the-kit-required-no)). If you only need `komuta.yaml` + `Dockerfile`, delete `stack_kit/`, `plugins/` and the kit lines from the `Dockerfile` and `requirements.txt`; the validator does not look at the kit.
+The template includes the optional `stack_kit/` (see [The kit is optional](WHAT-IS-A-STACK.md#is-the-kit-required-no)). If you only need `komuta.yaml` + `Dockerfile`, delete `stack_kit/`, `plugins/` and the kit lines from the `Dockerfile` and `requirements.txt`; the validator does not look at the kit.
 
 ## 2. Dockerfile
 
-- Komuta builds the image **from source**; `linux/amd64` only. Prebuilt images cannot be used: if a component only ships as a prebuilt image, use it with `FROM` in your own Dockerfile and add a thin layer on top (do not fake a wrapper to pretend something exists; state the limit in the README).
+- Komuta builds the image **from source** for `linux/amd64`. If a component ships as a prebuilt image, start your Dockerfile `FROM` it and add a thin layer on top. The image must really run the component; describe its scope in the README under "Good to know".
 - Run as a non-root user.
 - The listen address is `0.0.0.0`; the port is set by one `EXPOSE` and `HTTP_PORT`.
 - Persistent data is written under `storage.mountPath` (e.g. `/data`).
@@ -51,7 +51,7 @@ Put every environment variable of the project into one of four buckets:
 | Secret that comes from outside | Bot token, third-party API key | `secrets: source: prompt` + `valueFrom.secret` |
 | Value produced by an addon | database host/password | `valueFrom.addon` |
 
-Rules: values are literal, no concatenation; a sensitive name (`...TOKEN` etc.) cannot be inline; an addon password is `sensitive: true`. If you need a combined value, provide the parts as separate variables and combine them in your app; for bridge variables, `stack_kit` reads the split variables directly (`BRIDGE_<NAME>_URL` + `BRIDGE_<NAME>_TOKEN`, `WEBHOOKS_OUT_URL` + `WEBHOOKS_OUT_SECRET`).
+Rules: values are literal (one value per variable); a sensitive name (`...TOKEN` etc.) is bound with `valueFrom.secret`; an addon password is `sensitive: true`. If you need a combined value, provide the parts as separate variables and combine them in your app; for bridge variables, `stack_kit` reads the split variables directly (`BRIDGE_<NAME>_URL` + `BRIDGE_<NAME>_TOKEN`, `WEBHOOKS_OUT_URL` + `WEBHOOKS_OUT_SECRET`).
 
 `.env.example`: a realistic default for the non-secrets, **empty** secrets.
 
@@ -60,7 +60,7 @@ Rules: values are literal, no concatenation; a sensitive name (`...TOKEN` etc.) 
 Copy `template/komuta.yaml` or the matching example:
 
 1. The `name`, `target.project`, `target.connections.git`, `services[].source.repository` placeholders do not have to be filled in: leave them and the console asks for them in a dialog when the plan is created ([KOMUTA-YAML.md](KOMUTA-YAML.md#21-placeholders-and-the-consoles-questions)). Still validate before release; placeholders stay in the repo only for what the reader supplies.
-2. `compute.plan`: `dz-nano` is free but very small; `dz-dev` is enough for most services. Heavy work (Wine/MT5 and the like) takes `dz-premium`.
+2. `compute.plan`: `dz-nano` is free and sized for very light services; `dz-dev` is enough for most services. Heavy work (Wine/MT5 and the like) takes `dz-premium`.
 3. `network.public` only if needed.
 4. `apply.createMissingProject: false`.
 
@@ -74,7 +74,7 @@ The Dockerfile must copy the `plugins/` folder into the image (it does in the te
 
 ## 7. README and docs
 
-`README.md` (English) + `README.tr.md` (Turkish) following [README-STANDARD.md](README-STANDARD.md). Docs go in `docs/` (English) with Turkish translations in `docs/tr/`: SETUP, DEVELOPER, FAQ. Write what you could not verify under "Known limits".
+`README.md` (English) + `README.tr.md` (Turkish) following [README-STANDARD.md](README-STANDARD.md). Docs go in `docs/` (English) with Turkish translations in `docs/tr/`: SETUP, DEVELOPER, FAQ. Under "Good to know", write the scope facts and how the reader verifies what you could not try (e.g. "Verify the Docker build with `docker build .`").
 
 ## 8. Validate
 

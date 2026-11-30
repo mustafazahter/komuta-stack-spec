@@ -6,9 +6,9 @@ This document describes only the user-facing `komuta.yaml` fields. Every rule: w
 Complete working examples are under `examples/`; use `tools/validate_stack.py` for a pre-check.
 
 Contents: [Root](#1-root) · [target](#2-target) · [apply](#3-apply) · [secrets](#4-secrets) · [addons](#5-addons) ·
-[uses](#6-uses) · [services](#7-services) · [domains](#8-domains) · [Error table](#9-error-code--fix-table) · [What cannot be expressed](#10-what-cannot-be-expressed-right-now)
+[uses](#6-uses) · [services](#7-services) · [domains](#8-domains) · [Error table](#9-error-code--fix-table) · [Common requests](#10-common-requests-and-how-to-handle-them)
 
-The console does not check the YAML by itself; the server validates and plans, and the issues found (`issues`) appear in the side panel.
+The server validates and plans the YAML; the issues found (`issues`) appear in the console's side panel.
 Only an **Error** blocks the plan; Warning and Info do not. The file name is `.yaml`/`.yml`, at most 1 MiB, and it cannot be empty.
 
 ## 1. Root
@@ -50,7 +50,7 @@ The same holds for `env`, `ports`, `storage`.
 
 | Field | Required | Description |
 |---|---|---|
-| `project` | yes | The name of a project **already created** in the console. A stack does not create a project. |
+| `project` | yes | The name of a project **already created** in the console. Create it there first. |
 | `region` | yes | Region name, e.g. `Germany-East`. |
 | `deploymentTarget` | no | `paas` |
 | `connections.git` | yes | The **name** of the Git connection in Komuta (not the repo URL). It is specific to the user. |
@@ -81,7 +81,7 @@ You do not have to fill in a shared stack's own values by hand. Whether you past
 
 | In the YAML | The console asks | Becomes |
 |---|---|---|
-| `<name>` under `target.project` | A project picker. The project is always the reader's choice; a stack never creates a project. | The chosen project |
+| `<name>` under `target.project` | A project picker. The project is always the reader's choice. | The chosen project |
 | `<name>` under `target.connections.git` | A Git connection picker | The chosen Git connection |
 | `<name>` under `target.connections.registry` | A container registry connection picker | The chosen registry connection |
 | `<name>` anywhere else | Free text. If left blank, the placeholder stays as it is. | The text you typed |
@@ -95,7 +95,7 @@ What the console treats as a placeholder:
 
 - `<`, then a letter, then letters, digits, spaces, `_`, `.` or `-` (at most 63 characters), then `>`. ASCII letters only.
 - Content with a Turkish letter (ı, ş, ğ ...), a `/`, or a leading digit is **not** a placeholder: the console does not ask for it.
-- Placeholders in a full comment line (starting with `#`) are not asked. But a `<name>` in a comment at the **end of a value line** (`value: x  # /hook/<name>`) is asked by mistake: do not use `<...>` in value-line comments.
+- Placeholders in a full comment line (starting with `#`) are not asked. But a `<name>` in a comment at the **end of a value line** (`value: x  # /hook/<name>`) is asked too: keep `<...>` out of value-line comments.
 - Lines inside a `|` or `>` block text count as text, not keys; placeholders there are asked as plain values (free text).
 
 Also in the console:
@@ -116,12 +116,12 @@ apply:
   maxParallel: 3
 ```
 
-- **Always write `createMissingProject: false` explicitly.** The default is `true` and the plan produces a "create the project" step; but apply has no project-creating adapter, so the run falls at that step and everything else is blocked. Use `false` so that if the project is missing it stops with a clean error at the plan stage.
+- **Always write `createMissingProject: false` explicitly** and create the project in the console first. The default `true` adds a "create the project" step that stops the run and blocks the remaining steps; with `false`, a missing project is reported cleanly at the plan stage, before anything runs.
 - `prune: false` turns off the automatic deletion of managed resources that were removed from the manifest.
 - `maxParallel`: the number of steps applied at the same time.
 
 ```yaml
-# WRONG: if the project is missing it blows up mid-run
+# WRONG: a missing project stops the run midway
 apply:
   createMissingProject: true
 
@@ -156,7 +156,7 @@ You bind a secret to a service with `env[].valueFrom.secret` (see [env](#79-env)
 
 ## 5. addons
 
-Managed data services: `postgres`, `valkey`, `rabbitmq` (no OpenSearch yet).
+Managed data services: `postgres`, `valkey`, `rabbitmq`.
 
 ```yaml
 addons:
@@ -169,7 +169,7 @@ addons:
 
 - `plan`: the catalog name. PostgreSQL: `postgres-512m` (≈6.51 USD/month), `postgres-1g`, `postgres-2g` (≈22.49), `postgres-4g`...; Valkey: `valkey-1g` (≈11.71), `valkey-2g`... For the current list and prices see the console's plan screen.
 - `network.access`: `private-only` (the safe default), `public`. A public database is a deliberate decision; do not open it just to get around a placement mistake.
-- Addon fields apply at creation. Changing an existing addon from the manifest means deleting and recreating it (the data goes); a plan change is made from the addon's own screen.
+- Addon fields apply at creation. Change an existing addon's plan from the addon's own screen; changing the addon in the manifest deletes and recreates it (the data goes).
 - Bind the values the addon produces (host, password...) with **`valueFrom.addon`**; do not make them a `prompt` secret (see [7.9](#79-env)).
 
 ## 6. uses
@@ -211,7 +211,7 @@ build:
   context: .
 ```
 
-Only `strategy: dockerfile` exists; the image is built **from source** and only `linux/amd64` is produced. There is no prebuilt (published) image strategy.
+Use `strategy: dockerfile`: the image is built **from source** for `linux/amd64`. To build on a published image, start your Dockerfile `FROM` it.
 
 ```yaml
 # WRONG: a prebuilt image
@@ -225,7 +225,7 @@ build:
   dockerfile: Dockerfile
 ```
 
-A component distributed only as a prebuilt image cannot enter this Stack; say so plainly, do not make up a fake wrapper Dockerfile.
+A component distributed as a prebuilt image enters the Stack through such a thin Dockerfile that really runs it; describe its scope in the README under "Good to know".
 
 ### 7.4 compute
 
@@ -289,9 +289,9 @@ access:
 - **Per-path protection (recommended).** Leave `signIn: false` and lock only the panel path with `paths`; machine paths such as `/health`, `/bridge/`, `/mcp`, `/hook/`, `/channels/` stay open and carry their own token/signature protection. When the whole site is `signIn: true` a path entry is redundant (`ACCESS_PATH_REDUNDANT`). `organization` and `forwardIdentity` require sign-in on the site or on a path.
 - If `paths` or `forwardIdentity` is not written, the console manages them; `paths` written for the first time are rejected as `ACCESS_DRIFT` if they differ from the path rules in the console.
 - Not writing the block at all leaves the protection decision to the console and the organization's default; with `signIn: false` and no `allowIps`: the service is explicitly open to everyone.
-- Protection is applied when a new service is created; it is not applied when adopting an existing service (Adopt), adopt first and write it in the next version. On an existing service only an `access` change is applied in place.
+- Protection is applied when a new service is created. When adopting an existing service (Adopt), adopt first and write `access` in the next version. On an existing service only an `access` change is applied in place.
 
-**Not in the manifest**, set only from the console/MCP: paths open without sign-in and webhook signatures, pages open only to selected people, person/organization shares, service tokens for machines, private network permissions.
+**Set from the console/MCP** (outside the manifest): paths open without sign-in and webhook signatures, pages open only to selected people, person/organization shares, service tokens for machines, private network permissions.
 
 ### 7.6.1 notes and outputs
 
@@ -303,9 +303,9 @@ outputs:
     value: "{{services.web.url}}ui/"
 ```
 
-When a release finishes successfully the console shows these under "Setup notes". Plain text; do not put secrets. `notes` is at most 4000 characters; `outputs` at most 20 entries (`label` ≤ 80, `value` ≤ 500). Only the `{{services.<name>.url}}` and `{{services.<name>.host}}` placeholders exist; the service must be in this manifest and `network.public: true`.
+When a release finishes successfully the console shows these under "Setup notes". Plain text; do not put secrets. `notes` is at most 4000 characters; `outputs` at most 20 entries (`label` ≤ 80, `value` ≤ 500). Use the `{{services.<name>.url}}` and `{{services.<name>.host}}` placeholders; the service must be in this manifest and `network.public: true`.
 
-> **Warning: `signIn: true` locks the WHOLE site.** n8n, an MCP client (Claude Desktop), sites that send webhooks and other stacks are left at the door. Do not write it on a service that has a panel + machine paths (`/bridge`, `/mcp`, `/hook`). The right model: a per-path rule (Komuta sign-in only on the panel path; machine paths open with their own token/HMAC; set via console/MCP, **not tried in production**) or the app's own password. Bots that work outward, like Telegram, are not affected by this protection. The full model, the ways to connect machines and which of them were verified: [SECURITY.md](SECURITY.md#4-access-and-security-model).
+> **Warning: `signIn: true` locks the WHOLE site.** n8n, an MCP client (Claude Desktop), sites that send webhooks and other stacks are left at the door. Do not write it on a service that has a panel + machine paths (`/bridge`, `/mcp`, `/hook`). The right model: a per-path rule (Komuta sign-in only on the panel path; machine paths open with their own token/HMAC; set via console/MCP; verify it on your own service) or the app's own password. Bots that work outward, like Telegram, are not affected by this protection. The full model, the ways to connect machines and which of them were verified: [SECURITY.md](SECURITY.md#4-access-and-security-model).
 
 ```yaml
 # WRONG: a service that receives webhooks and talks to n8n/MCP
@@ -325,7 +325,7 @@ storage:
 ```
 
 - Plans (the display name in the catalog): `Free` (1 GB, free), `Small` (10 GB), `Medium` (50 GB), `Large` (200 GB). Working manifests such as tradegram use this display name.
-- Storage is **per service**. Two services cannot share a disk; declare separate disks (each at its own path) or keep shared data in an addon.
+- Storage is **per service**: declare a disk for each service (each at its own path) and keep shared data in an addon.
 - `storage` is forbidden on job/cronjob.
 
 ```yaml
@@ -394,7 +394,7 @@ Rules:
 
 1. `env` is a **list**. Entry: `name` + (`value` **or** `valueFrom`). Both together is an error.
 2. Values are **literal**: no interpolation, concatenation or templating. If you need a combined address (`redis://user:pass@host:6379/0`), bind the parts separately and combine them inside the app. For bridge variables `stack_kit` reads the split variables directly (`BRIDGE_<NAME>_URL` + `BRIDGE_<NAME>_TOKEN`, `WEBHOOKS_OUT_URL` + `WEBHOOKS_OUT_SECRET`).
-3. **The sensitive-name rule:** a variable whose name reads like a credential (`...TOKEN`, `...API_KEY`, `...SECRET`, `...PASSWORD`) **cannot carry an inline `value`**; it is bound with `secrets` + `valueFrom.secret`. Even a "publishable key" embedded in a frontend cannot be expressed in a Stack if it is written with these names; change the name or state plainly that this is not available.
+3. **The sensitive-name rule:** a variable whose name reads like a credential (`...TOKEN`, `...API_KEY`, `...SECRET`, `...PASSWORD`) **cannot carry an inline `value`**; it is bound with `secrets` + `valueFrom.secret`. For a "publishable key" embedded in a frontend, pick a name outside these patterns; then it can carry an inline value.
 4. An addon `password` or `connectionString` binding requires **`sensitive: true`**. `host/port/user/database` do not.
 5. `valueFrom.addon`: `{name, property, endpoint, database}`. `property`: `host port database user password connectionString caCert`. `endpoint`: `private` (default) or `public`. The `connectionString` format is decided by Komuta, do not rely on the format; bind the parts and combine them in the app. A value the addon produces is **never** made a `prompt` secret.
 6. `valueFrom.service`: `{name, property: url|host}`. The target service must be `network.public: true`. Another Stack's service: `{stack, name, property}`; that the Stack exists, runs the service and that it is public is checked in the plan.
@@ -435,7 +435,7 @@ autoDeploy:
   enabled: true
 ```
 
-Rebuild and deploy on a push to the branch. It can also be given for job/cronjob. The wait-time and commit-message-skip fields are currently rejected in the plan.
+Rebuild and deploy on a push to the branch. It can also be given for job/cronjob. Leave out the wait-time and commit-message-skip fields (the plan rejects them).
 
 ### 7.11 Job and CronJob
 
@@ -457,7 +457,7 @@ A job/cronjob receives no traffic and does not scale replicas. That is why these
     args: ["-m", "app.temizlik"]
 ```
 
-- `schedule` only on a cronjob, `execution` only on a job/cronjob. `schedule.concurrencyPolicy` is currently rejected in the plan (do not use it).
+- `schedule` only on a cronjob, `execution` only on a job/cronjob. Leave out `schedule.concurrencyPolicy` (the plan rejects it).
 
 ## 8. domains
 
@@ -498,21 +498,21 @@ The console side panel shows `path` + `code` + `message`. The first 14 codes bel
 | `BUILD_TIME_SECRET_NOT_ALLOWED` | A secret value as `buildTime`. | Leave it runtime only. |
 | `BUILD_TIME_PREFIX_NOT_STAGED` (warning) | A name like `NEXT_PUBLIC_*` is runtime-only. | If it is not secret, `buildTime: true`. |
 | `ACCESS_ALLOW_IP_NOT_PUBLIC` | `allowIps` is a private/local range. | A public IPv4/IPv6 or a CIDR with no host bits. |
-| `CAPABILITY_NOT_AVAILABLE` | The field parses but is closed on the target (plan stage). | Remove the field or wait for platform support. |
+| `CAPABILITY_NOT_AVAILABLE` | The field parses but is closed on the target (plan stage). | Remove the field. |
 | `OWNERSHIP_CONFLICT` | Another Stack manages the addon. | Only connect with `uses.addons` or create your own addon. |
 | `ProjectNotFound` (plan) | `target.project` is not in the console. | Create the project in the console, write its name. |
 
-"Clean validation" alone is not a green light: duplicate names, unresolved references, dependency cycles, resource limits and capability availability are decided at the plan stage.
+After a clean validation, the plan stage makes the final check: duplicate names, unresolved references, dependency cycles, resource limits and capability availability are decided there.
 
-## 10. What cannot be expressed right now
+## 10. Common requests and how to handle them
 
-| Request | Status |
+| Request | How |
 |---|---|
-| Creating a project | A stack cannot; open the project in the console. |
-| A component with a prebuilt image | Not available; build from source with a Dockerfile. |
-| One disk for two services | Not available; the disk is per service. |
-| Your own database/identity in another Stack's addon | Not available; only `uses.addons` the existing identity, or an extra database the addon owner opened. |
-| Changing an existing addon from the manifest | Requires delete and recreate (the data goes). |
-| Addon backup, observability (SLO/alarm/dashboard), `cooldownSeconds`, job `concurrencyPolicy` | Parses, `CAPABILITY_NOT_AVAILABLE` in the plan. |
+| Creating a project | Create the project in the console; the stack installs into it. |
+| A component with a prebuilt image | Build from source with a Dockerfile that starts `FROM` the image. |
+| One disk for two services | Give each service its own disk; keep shared data in an addon. |
+| Your own database/identity in another Stack's addon | Connect with `uses.addons` (the existing identity), or use an extra database the addon owner opened. |
+| Changing an existing addon from the manifest | Change its plan from the addon's own screen; a manifest change deletes and recreates it (the data goes). |
+| Addon backup, observability (SLO/alarm/dashboard), `cooldownSeconds`, job `concurrencyPolicy` | Leave them out of the manifest: they parse, and the plan reports `CAPABILITY_NOT_AVAILABLE`. |
 
 Source: the target's live capability list can change this table; the capability list and the plan always win.

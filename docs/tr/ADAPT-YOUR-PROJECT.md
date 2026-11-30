@@ -26,11 +26,11 @@ Kolay yol: `template/` klasörünü yeni repoya kopyala, kendi kodunu `src/` alt
 cp -R template/ ../benim-stack && cd ../benim-stack
 ```
 
-Şablon isteğe bağlı `stack_kit/`'i içerir (bkz. [Kit şart mı? Hayır.](WHAT-IS-A-STACK.md#kit-şart-mı-hayır)). Yalnız `komuta.yaml` + `Dockerfile` gerekiyorsa `stack_kit/`, `plugins/` klasörlerini ve `Dockerfile` ile `requirements.txt` içindeki kit satırlarını sil; doğrulayıcı kit'e bakmaz.
+Şablon isteğe bağlı `stack_kit/`'i içerir (bkz. [Kit isteğe bağlıdır](WHAT-IS-A-STACK.md#kit-şart-mı-hayır)). Yalnız `komuta.yaml` + `Dockerfile` gerekiyorsa `stack_kit/`, `plugins/` klasörlerini ve `Dockerfile` ile `requirements.txt` içindeki kit satırlarını sil; doğrulayıcı kit'e bakmaz.
 
 ## 2. Dockerfile
 
-- Komuta imajı **kaynaktan** build eder; yalnız `linux/amd64`. Hazır imaj kullanılamaz: bir bileşen yalnız hazır imaj olarak geliyorsa, onu kendi Dockerfile'ında `FROM` ile kullanıp üstüne ince bir katman ekle (sahte sarmalayıcıyla "olmayanı varmış gibi" gösterme; kısıtı README'ye yaz).
+- Komuta imajı **kaynaktan**, `linux/amd64` için build eder. Bir bileşen hazır imaj olarak geliyorsa kendi Dockerfile'ını `FROM` ile ondan başlat ve üstüne ince bir katman ekle. İmaj bileşeni gerçekten çalıştırmalı; kapsamını README'de "Bilmekte fayda var" altında anlat.
 - Root olmayan kullanıcı ile çalıştır.
 - Dinleme adresi `0.0.0.0`, port bir `EXPOSE` ve `HTTP_PORT` ile belirlenir.
 - Kalıcı veri `storage.mountPath` altına yazılır (örn. `/data`).
@@ -51,7 +51,7 @@ Projedeki her ortam değişkenini dört kovadan birine koy:
 | Dışarıdan gelen sır | Bot token, 3. parti API anahtarı | `secrets: source: prompt` + `valueFrom.secret` |
 | Addon'un ürettiği değer | veritabanı host/şifre | `valueFrom.addon` |
 
-Kurallar: değerler literal, birleştirme yok; hassas ad (`...TOKEN` vb.) inline olamaz; addon şifresi `sensitive: true`. Birleşik bir değer gerekiyorsa parçaları ayrı değişken olarak ver ve uygulamanda birleştir; köprü değişkenleri için `stack_kit` parçalıları doğrudan okur (`BRIDGE_<AD>_URL` + `BRIDGE_<AD>_TOKEN`, `WEBHOOKS_OUT_URL` + `WEBHOOKS_OUT_SECRET`).
+Kurallar: değerler literal (her değişkene tek değer); hassas ad (`...TOKEN` vb.) `valueFrom.secret` ile bağlanır; addon şifresi `sensitive: true`. Birleşik bir değer gerekiyorsa parçaları ayrı değişken olarak ver ve uygulamanda birleştir; köprü değişkenleri için `stack_kit` parçalıları doğrudan okur (`BRIDGE_<AD>_URL` + `BRIDGE_<AD>_TOKEN`, `WEBHOOKS_OUT_URL` + `WEBHOOKS_OUT_SECRET`).
 
 `.env.example`: gizli olmayanlar için gerçekçi varsayılan, sırlar **boş**.
 
@@ -60,7 +60,7 @@ Kurallar: değerler literal, birleştirme yok; hassas ad (`...TOKEN` vb.) inline
 `template/komuta.yaml` ya da uygun örneği kopyala:
 
 1. `name`, `target.project`, `target.connections.git`, `services[].source.repository` yer tutucularını doldurmak zorunda değilsin: bırak, plan oluşturulurken konsol bir pencerede sorar ([KOMUTA-YAML.md](KOMUTA-YAML.md#21-yer-tutucular-ve-konsolun-soruları)). Yine de yayın öncesi doğrula; repoda yalnız okuyucunun vereceği değerler için yer tutucu kalır.
-2. `compute.plan`: `dz-nano` ücretsiz ama çok küçük; çoğu servis için `dz-dev` yeterli. Ağır işler (Wine/MT5 gibi) `dz-premium`.
+2. `compute.plan`: `dz-nano` ücretsizdir ve çok hafif servisler içindir; çoğu servis için `dz-dev` yeterli. Ağır işler (Wine/MT5 gibi) `dz-premium`.
 3. `network.public` yalnız gerekiyorsa.
 4. `apply.createMissingProject: false`.
 
@@ -74,7 +74,7 @@ Dockerfile `plugins/` klasörünü imaja kopyalamalı (şablonda var).
 
 ## 7. README ve docs
 
-[README-STANDARD.md](README-STANDARD.md)'na göre `README.md` (EN) + `README.tr.md` (TR). Belgeler `docs/` içinde (EN), Türkçe çevirileri `docs/tr/` içinde: SETUP, DEVELOPER, FAQ. "Bilinen sınırlar"a doğrulayamadığını yaz.
+[README-STANDARD.md](README-STANDARD.md)'na göre `README.md` (EN) + `README.tr.md` (TR). Belgeler `docs/` içinde (EN), Türkçe çevirileri `docs/tr/` içinde: SETUP, DEVELOPER, FAQ. "Bilmekte fayda var" altına kapsam bilgilerini ve deneyemediğin şeyi okuyucunun nasıl doğrulayacağını yaz (örn. "Docker build'i `docker build .` ile doğrula").
 
 ## 8. Doğrula
 

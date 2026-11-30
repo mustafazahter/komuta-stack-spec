@@ -11,7 +11,7 @@ One job: bring an existing project into the stack structure by following `docs/A
 2. Pick the shape (the closest manifest under `examples/`: `tek-servis.yaml`, `servis-postgres.yaml`, `web-worker.yaml`, `cron-job.yaml`).
 3. Add to the project: `Dockerfile` (linux/amd64 only, built from source), `GET /health`, `.env.example` (empty secrets), `komuta.yaml`, `README.md` (English) + `README.tr.md` (Turkish), `LICENSE`. Only `komuta.yaml` + `Dockerfile` are needed for a valid stack. Add `plugins/` (+ `ornek.py`, `README.md`) and the vendored `stack_kit/` only if the project wants tools, bridges, MCP or the confirm flow. The template files are under `template/`.
 4. Classify every env variable: plain setting (`value`), generated secret (`secrets: generate`), external secret (`secrets: prompt`), addon value (`valueFrom.addon`). Never write an inline value on sensitive names (`...TOKEN`, `...API_KEY`, `...SECRET`, `...PASSWORD`).
-5. If a prebuilt image is needed, do not write a fake wrapper; write the limit under the README's "Known limits".
+5. If a prebuilt image is needed, use it as the base of a thin Dockerfile that really runs it (`FROM <image>`); describe its scope under the README's "Good to know".
 6. Validate:
    ```sh
    python tools/validate_stack.py <project-dir> --allow-placeholders

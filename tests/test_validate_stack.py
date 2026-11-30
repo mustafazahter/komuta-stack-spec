@@ -64,7 +64,7 @@ def test_readme_tr_is_required_in_new_layout(good_stack):
 def _make_legacy(stack):
     """Eski düzen: README.md = TR, README.en.md = EN, README.tr.md yok."""
     en = (stack / "README.md").read_text(encoding="utf-8").replace("README.tr.md", "README.md")
-    tr = (stack / "README.tr.md").read_text(encoding="utf-8").replace('href="README.md"', 'href="README.en.md"')
+    tr = (stack / "README.tr.md").read_text(encoding="utf-8").replace('href="README.md"', 'href="README.en.md"').replace("](README.md)", "](README.en.md)")
     (stack / "README.en.md").write_text(en, encoding="utf-8")
     (stack / "README.md").write_text(tr, encoding="utf-8")
     (stack / "README.tr.md").unlink()

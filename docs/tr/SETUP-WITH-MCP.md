@@ -35,9 +35,9 @@ sequenceDiagram
 
 ## Ön koşullar
 
-- Projeyi panelde **önceden** oluştur (Stack proje yaratmaz) veya ajanın senin onayınla oluşturmasına izin ver.
+- Projeyi panelde **önce** oluştur ya da ajanın senin onayınla oluşturmasına izin ver.
 - Komuta'da Git bağlantın ve container image deposu (registry) hazır olmalı; repo bağlantıya açık olmalı.
-- Dockerfile'ın repo dalında (branch) bulunmalı; ajan git komutu çalıştırıp push yapmaz, bunu sen yaparsın.
+- Dockerfile'ı repo dalına (branch) kendin push et; git komutları ve push sende kalır.
 
 ## Güvenlik
 

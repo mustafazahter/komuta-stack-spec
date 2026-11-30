@@ -68,6 +68,6 @@ Community suggestions: add `komuta-stack` to the repo topics; put the "Komuta St
 
 ## Honesty rules
 
-- Every step you show must really have worked; do not cut past something that does not work, say "not yet".
+- Show only steps that really worked; if something is still in progress, say so plainly on camera.
 - Say prices as "approximate/monthly"; show the plan screen.
 - For products that move money or run transactions, put demo mode and the confirm flow up front.

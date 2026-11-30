@@ -1,18 +1,25 @@
 <!-- README TEMPLATE: fill in every <...> marker. Standard: stack-spec/docs/README-STANDARD.md. README.md is English, README.tr.md is the Turkish translation. -->
-<p align="center">
-  <b><STACK-NAME></b><br>
-  <i><ONE-LINE-PROMISE></i>
-</p>
+<div align="center">
 
-<p align="center">
-  <img alt="Komuta Stack" src="https://img.shields.io/badge/Komuta%20Stack-096FF5?style=flat-square">
-  <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-16162E?style=flat-square">
-  <a href="README.tr.md"><img alt="Türkçe" src="https://img.shields.io/badge/README-T%C3%BCrk%C3%A7e-555?style=flat-square"></a>
-</p>
+# <STACK-NAME>
+
+**<ONE-LINE-PROMISE>**
+
+<!-- Public repos only; delete this button for a private repo. -->
+[![Install on Komuta](https://img.shields.io/badge/Install%20on%20Komuta-0A7EA4?style=for-the-badge)](https://console.komuta.io/stacks/new?template=https://github.com/<USER>/<REPO>/blob/main/komuta.yaml)
+
+[![Komuta Stack](https://img.shields.io/badge/Komuta-Stack-0A7EA4)](https://komuta.io/docs/stacks/stacks)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Tests](https://img.shields.io/badge/tests-pytest-success)](tests/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+English · [Türkçe](README.tr.md)
+
+</div>
 
 ## Contents
 
-[What it is](#what-it-is) · [Install](#install) · [Options](#options) · [Security](#security) · [Developer area](#developer-area) · [Bridges](#bridges) · [Known limits](#known-limits)
+[What it is](#what-it-is) · [Install](#install) · [Options](#options) · [Security](#security) · [Developer area](#developer-area) · [Bridges](#bridges) · [Good to know](#good-to-know)
 
 ## What it is
 
@@ -33,7 +40,7 @@ Paste one file, answer what it leaves open, approve the plan. Nothing runs befor
 4. Review the plan: see what gets created and the monthly cost (a plan is valid for 30 minutes).
 5. Enter secret values in the one-time secure form if asked, then **Publish**.
 
-Install link (public repo only): [Install on Komuta](https://console.komuta.io/stacks/new?template=https://github.com/<OWNER>/<REPO>/blob/main/komuta.yaml) opens the "Install from a template" card with `komuta.yaml` loaded into the editor; steps 3-5 are the same. It does not work for a private repo.
+Install link (public repo): [Install on Komuta](https://console.komuta.io/stacks/new?template=https://github.com/<OWNER>/<REPO>/blob/main/komuta.yaml) opens the "Install from a template" card with `komuta.yaml` loaded into the editor; steps 3-5 are the same. For a private repo, paste `komuta.yaml` (steps 1-5).
 
 For installation with an MCP agent: stack-spec `docs/SETUP-WITH-MCP.md`.
 
@@ -64,6 +71,6 @@ Claude Code skills for development: `.claude/skills/`, rules: `CLAUDE.md`.
 
 To connect another stack or n8n, see the bridge contract: stack-spec `docs/BRIDGE-CONTRACT.md` (the kit follows it). stack_kit reads split env vars directly (`BRIDGE_<NAME>_URL` + `BRIDGE_<NAME>_TOKEN`, `WEBHOOKS_OUT_URL` + `WEBHOOKS_OUT_SECRET`).
 
-## Known limits
+## Good to know
 
-- <UNVERIFIED-OR-MISSING-THINGS-STATED-HONESTLY>
+- <SCOPE-AND-VERIFICATION-FACTS-IN-CONSTRUCTIVE-WORDING>

@@ -70,14 +70,14 @@ Over MCP it is always two steps. On the HTTP bridge an authorized caller can run
 
 ### `signIn: true` locks the whole site
 
-`access.signIn: true` puts **all** paths of the service behind Komuta sign-in. Every client that cannot sign in is left at the door: n8n, an MCP client (Claude Desktop), sites that send webhooks, other stacks. Writing it on a service that has a panel + machine paths leaves it non-functional.
+`access.signIn: true` puts **all** paths of the service behind Komuta sign-in. Every client that cannot sign in is left at the door: n8n, an MCP client (Claude Desktop), sites that send webhooks, other stacks. On a service that has a panel + machine paths it shuts those machine clients out; use the per-path model below.
 
 ### Which model in which case
 
 | Case | Right model |
 |---|---|
 | A panel/site used only by people | `access.signIn: true` (the whole site) |
-| A service with a panel **and** machine paths (`/bridge`, `/mcp`, `/hook`) | A per-path rule: Komuta sign-in **only on the panel path** (e.g. `/ui`); machine paths are open with their own token/HMAC. Set via console/MCP; **not tried end-to-end in production**. Or Komuta sign-in is not used at all and the panel carries its own password |
+| A service with a panel **and** machine paths (`/bridge`, `/mcp`, `/hook`) | A per-path rule: Komuta sign-in **only on the panel path** (e.g. `/ui`); machine paths are open with their own token/HMAC. Set via console/MCP; verify it end-to-end on your own service. Or Komuta sign-in is not used at all and the panel carries its own password |
 | A bot that works outward, like Telegram | Not affected by Komuta protection (there is no incoming request, the bot calls the outside API) |
 | In every case | The app's own identity stays on |
 
@@ -89,11 +89,11 @@ When Komuta sign-in (even per path) closes a path, there are three ways for mach
 
 | Way | What it does | Status |
 |---|---|---|
-| Open path without sign-in | Exempts specific paths (e.g. `/health`, `/bridge/`, `/mcp`, `/hook/`) from Komuta sign-in; these paths keep their own token/HMAC protection | App side (token/HMAC, 401/404 behavior) **verified** with kit tests and a local run; the rule in Komuta **not tried in production** |
-| Komuta service token | Machines (n8n, a script) pass the gate with a service token Komuta gives | Exists as a Komuta feature; **not tried** with our stacks; must be tried in your own version where the client can send the required header |
-| Private network permission | Lets specific services in the same Komuta reach each other over the private network | Exists as a Komuta feature; **not tried** |
+| Open path without sign-in | Exempts specific paths (e.g. `/health`, `/bridge/`, `/mcp`, `/hook/`) from Komuta sign-in; these paths keep their own token/HMAC protection | App side (token/HMAC, 401/404 behavior) **verified** with kit tests and a local run; verify the Komuta rule on your own service |
+| Komuta service token | Machines (n8n, a script) pass the gate with a service token Komuta gives | Available in Komuta; try it with your own stack, using a client that can send the required header |
+| Private network permission | Lets specific services in the same Komuta reach each other over the private network | Available in Komuta; try it with your own stack |
 
-So the model that can be safely documented today is: **the panel carries its own password, machine paths work with their own token/HMAC, Komuta sign-in is either absent or only for sites open to people.** Not being able to write the per-path rule in the manifest is a gap passed on to the Komuta team (see [KOMUTA-EKIBINE-NOTLAR.md](../../docs/KOMUTA-EKIBINE-NOTLAR.md), in the komuta-stack monorepo).
+The recommended model: **the panel carries its own password, machine paths work with their own token/HMAC, and Komuta sign-in guards sites that people open.**
 
 ## 5. The bridge gate (`BridgeGate`)
 

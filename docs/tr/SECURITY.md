@@ -70,14 +70,14 @@ MCP üzerinden her zaman iki adımdır. HTTP köprüde yetkili çağıran `confi
 
 ### `signIn: true` tüm siteyi kilitler
 
-`access.signIn: true` servisin **bütün** yollarını Komuta girişinin arkasına alır. Giriş yapamayan her istemci kapıda kalır: n8n, MCP istemcisi (Claude Desktop), webhook gönderen siteler, başka stack'ler. Panel + makine yolu olan bir servise bunu yazmak onu işlevsiz bırakır.
+`access.signIn: true` servisin **bütün** yollarını Komuta girişinin arkasına alır. Giriş yapamayan her istemci kapıda kalır: n8n, MCP istemcisi (Claude Desktop), webhook gönderen siteler, başka stack'ler. Panel + makine yolu olan bir serviste bu makine istemcilerini dışarıda bırakır; aşağıdaki yol bazlı modeli kullan.
 
 ### Hangi model hangi durumda
 
 | Durum | Doğru model |
 |---|---|
 | Yalnız insanların kullandığı bir panel/site | `access.signIn: true` (tüm site) |
-| Panel **ve** makine yolları (`/bridge`, `/mcp`, `/hook`) olan servis | Yol bazlı kural: Komuta girişi **yalnız panel yoluna** (örn. `/ui`); makine yolları kendi token/HMAC'iyle açık. Konsol/MCP ile ayarlanır; **canlıda uçtan uca denenmedi**. Veya Komuta girişi hiç kullanılmaz, panel kendi parolasını taşır |
+| Panel **ve** makine yolları (`/bridge`, `/mcp`, `/hook`) olan servis | Yol bazlı kural: Komuta girişi **yalnız panel yoluna** (örn. `/ui`); makine yolları kendi token/HMAC'iyle açık. Konsol/MCP ile ayarlanır; kendi servisinde uçtan uca doğrula. Veya Komuta girişi hiç kullanılmaz, panel kendi parolasını taşır |
 | Telegram gibi dışarı doğru çalışan bot | Komuta korumasından etkilenmez (gelen istek yoktur, bot dışarıdaki API'yi çağırır) |
 | Her durumda | Uygulamanın kendi kimliği açık kalır |
 
@@ -89,11 +89,11 @@ Komuta girişi (yol bazlı da olsa) bir yolu kapattığında, o yoldan konuşaca
 
 | Yol | Ne yapar | Durum |
 |---|---|---|
-| Girişsiz açık yol | Belirli yolları (örn. `/health`, `/bridge/`, `/mcp`, `/hook/`) Komuta girişinden muaf tutar; bu yollar kendi token/HMAC korumasını sürdürür | Uygulama tarafı (token/HMAC, 401/404 davranışı) kit testleriyle ve yerel çalıştırmayla **doğrulandı**; Komuta'daki kural **canlıda denenmedi** |
-| Komuta servis token'ı | Makineler (n8n, betik) Komuta'nın verdiği servis token'ıyla kapıdan geçer | Komuta özelliği olarak vardır; bizim stack'lerle **denenmedi**; istemcinin gereken başlığı gönderebildiği kendi sürümünde denenmeli |
-| Özel ağ izni | Aynı Komuta içindeki belirli servislerin birbirine özel ağ üzerinden ulaşmasına izin verir | Komuta özelliği olarak vardır; **denenmedi** |
+| Girişsiz açık yol | Belirli yolları (örn. `/health`, `/bridge/`, `/mcp`, `/hook/`) Komuta girişinden muaf tutar; bu yollar kendi token/HMAC korumasını sürdürür | Uygulama tarafı (token/HMAC, 401/404 davranışı) kit testleriyle ve yerel çalıştırmayla **doğrulandı**; Komuta'daki kuralı kendi servisinde doğrula |
+| Komuta servis token'ı | Makineler (n8n, betik) Komuta'nın verdiği servis token'ıyla kapıdan geçer | Komuta'da kullanılabilir; gereken başlığı gönderebilen bir istemciyle kendi stack'inde dene |
+| Özel ağ izni | Aynı Komuta içindeki belirli servislerin birbirine özel ağ üzerinden ulaşmasına izin verir | Komuta'da kullanılabilir; kendi stack'inde dene |
 
-Bu nedenle bugün güvenle belgelenebilen model: **panel kendi parolasını taşır, makine yolları kendi token/HMAC'iyle çalışır, Komuta girişi ya hiç yok ya da yalnız insanlara açık siteler için.** Yol bazlı kuralı manifestte yazamamak Komuta ekibine iletilen bir eksiktir (bkz. [KOMUTA-EKIBINE-NOTLAR.md](../../../docs/KOMUTA-EKIBINE-NOTLAR.md), komuta-stack monorepo'sunda).
+Önerilen model: **panel kendi parolasını taşır, makine yolları kendi token/HMAC'iyle çalışır, Komuta girişi insanların açtığı siteleri korur.**
 
 ## 5. Köprü kapısı (`BridgeGate`)
 

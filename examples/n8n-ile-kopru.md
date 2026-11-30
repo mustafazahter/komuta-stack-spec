@@ -42,7 +42,7 @@ services:
           secret: n8n-webhook-secret
 ```
 
-stack_kit reads these two parts directly (`WEBHOOKS_OUT_URL` + `WEBHOOKS_OUT_SECRET`; `_2` .. `_9` for several targets). Because Komuta does not concatenate env values, do not write the `WEBHOOKS_OUT="url|secret"` form in the manifest.
+stack_kit reads these two parts directly (`WEBHOOKS_OUT_URL` + `WEBHOOKS_OUT_SECRET`; `_2` .. `_9` for several targets). Komuta passes env values literally, so give the two parts separately instead of the `WEBHOOKS_OUT="url|secret"` form.
 
 3. In n8n, after the Webhook, verify the signature with a **Code** node:
 
@@ -57,10 +57,10 @@ if (expected !== h['x-stack-signature']) throw new Error('invalid signature');
 return $input.all();
 ```
 
-> Warning: the signature is computed over the **raw body**. If n8n parses the body and serializes it again, the byte order can change; if that happens, turn on the "Raw Body" option on the Webhook node and use the raw text. This step must be tried in your own n8n version (it was not tried with a live n8n in this repo).
+> Warning: the signature is computed over the **raw body**. If n8n parses the body and serializes it again, the byte order can change; if that happens, turn on the "Raw Body" option on the Webhook node and use the raw text. Verify this step in your own n8n version.
 
 Header names: `X-Stack-Event`, `X-Stack-Timestamp`, `X-Stack-Signature`.
 
 ## If you also run n8n on Komuta
 
-If n8n has its own Stack (a public service), the service's address appears in the console after release. `WEBHOOKS_OUT_URL` must be the **full** webhook address (path included); because Komuta does not concatenate env values, `/webhook/<path>` cannot be appended to the `valueFrom.service` address (`url`). So combine n8n's published address and the webhook path by hand and write it as `value:`. (`valueFrom.service.stack` is still only for variables that want **just an address**, like `BRIDGE_<NAME>_URL`.)
+If n8n has its own Stack (a public service), the service's address appears in the console after release. `WEBHOOKS_OUT_URL` must be the **full** webhook address (path included). Komuta passes env values literally, so write it by hand: n8n's published address plus the webhook path, as `value:`. (`valueFrom.service.stack` fits variables that want **just an address**, like `BRIDGE_<NAME>_URL`.)

@@ -35,9 +35,9 @@ sequenceDiagram
 
 ## Prerequisites
 
-- Create the project in the console **beforehand** (a stack does not create a project) or allow the agent to create it with your approval.
+- Create the project in the console **first**, or let the agent create it with your approval.
 - Your Git connection and container image registry in Komuta must be ready; the repo must be open to the connection.
-- The Dockerfile must exist on the repo branch; the agent does not run git commands or push, you do that.
+- Push the Dockerfile to the repo branch yourself; git commands and pushes stay with you.
 
 ## Security
 

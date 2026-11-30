@@ -2,7 +2,7 @@
 
 # İsteğe bağlı yönetim paneli (komuta-stack-ui)
 
-Stack çekirdeği (`stack_kit`) **panelsizdir**: araçlar, köprü, MCP, webhook ve Telegram vardır; HTML/CSS/JS, parola veya oturum yoktur. Tarayıcıdan ayar yapmak isteyen stack'ler ayrı ve isteğe bağlı paketi ekler: **komuta-stack-ui** (`stack_ui`, repo klasörü `stack-ui/`). `stack_ui`, `stack_kit`'e bağımlıdır; tersi yoktur. `template/` bu yüzden panelsiz gelir. (Kit'in kendisi de isteğe bağlıdır, bkz. [Kit şart mı? Hayır.](WHAT-IS-A-STACK.md#kit-şart-mı-hayır).)
+Stack çekirdeği (`stack_kit`) araçları, köprüyü, MCP'yi, webhook'u ve Telegram'ı taşır. Tarayıcıdan ayar yapmak isteyen stack'ler (HTML/CSS/JS, parola, oturum) ayrı ve isteğe bağlı paketi ekler: **komuta-stack-ui** (`stack_ui`, repo klasörü `stack-ui/`). `stack_ui`, `stack_kit`'e bağımlıdır; tersi yoktur. `template/` panelsiz başlar; gerektiğinde eklersin. (Kit'in kendisi de isteğe bağlıdır, bkz. [Kit isteğe bağlıdır](WHAT-IS-A-STACK.md#kit-şart-mı-hayır).)
 
 ## Ne işe yarar
 
@@ -91,7 +91,7 @@ Yönetim paneli eskiden kit çekirdeğindeydi (`stack_kit.ui`); artık `stack_ui
 
 komuta-stack-ui: `README.md`, `docs/UI.md`, `docs/SECURITY.md`, `docs/MIGRATION.md`. Erişim modelinin tamamı: [SECURITY.md](SECURITY.md#4-erişim-ve-güvenlik-modeli).
 
-## Dockerfile'a `stack_ui` kopyalamayı unutma (canlıda yaşandı)
+## Dockerfile'a `stack_ui`'yi de kopyala (canlıda yaşandı)
 
 Paneli vendor ettiğinde `Dockerfile`'a `COPY stack_ui ./stack_ui` satırını da ekle (`stack_kit` gibi). Yerel testlerde repo kökü Python yoluna eklendiği için eksik satır görünmez, ama Komuta'daki imaj `ModuleNotFoundError: No module named 'stack_ui'` ile açılmaz ve yeni sürüm yayına alınamaz (eski sürüm çalışmaya devam eder). Her stack'e Dockerfile'ın vendor dizinlerini kopyaladığını denetleyen küçük bir test koy (`ai-bot/tests/test_dockerfile_vendor.py` örnek).
 

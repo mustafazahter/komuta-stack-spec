@@ -28,7 +28,7 @@ Tick these in order before making the repo public. **Actually run** the command 
 
 ## Honesty
 - [ ] Every command in the README was run and verified
-- [ ] Unverified things are written plainly under "Known limits" (e.g. Docker build, real apply, live integration)
+- [ ] Scope facts, and how to verify what was not tried, are written plainly under "Good to know" (e.g. Docker build, real apply, live integration)
 - [ ] Prices are written as "approximate/monthly" and with the package name
 
 ## Trial release (private repo)

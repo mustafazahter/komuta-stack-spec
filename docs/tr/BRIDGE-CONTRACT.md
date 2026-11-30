@@ -4,7 +4,7 @@
 
 Köprü, bir stack'in **araçlarını** başka stack'lere, n8n'e, scriptlere ve MCP istemcilerine (Claude Desktop gibi) açan küçük bir HTTP sözleşmesidir. Aynı sözleşmeyi konuşan her stack birbirine bağlanır. Sözleşmeyi `stack_kit` uygular (stack'e vendor edilir, `stack_kit/VENDORED.txt` sürümü söyler); stack yazarı yalnız araç tanımlar. Kitin kendi başvurusu: komuta-stack-kit `docs/PROTOCOL.md` ve `docs/API.md`.
 
-Bu belge sözleşmenin kaynağıdır ve bu repoda (komuta-stack-spec) durur; isteğe bağlı komuta-stack-kit ona uyar. Kit kullanmayan bir stack aynı sözleşmeyi konuşabilir (bkz. [Kit şart mı? Hayır.](WHAT-IS-A-STACK.md#kit-şart-mı-hayır)).
+Bu belge sözleşmenin kaynağıdır ve bu repoda (komuta-stack-spec) durur; isteğe bağlı komuta-stack-kit ona uyar. Kit kullanmayan bir stack aynı sözleşmeyi konuşabilir (bkz. [Kit isteğe bağlıdır](WHAT-IS-A-STACK.md#kit-şart-mı-hayır)).
 
 > Bu belgedeki `curl` ve imza komutları, `template/` içinden ayağa kaldırılan gerçek bir stack'e (`python -m app.main`) karşı çalıştırılıp çıktıları doğrulanmıştır.
 
@@ -43,7 +43,7 @@ export HOOK_SECRET=hook-secret-change-me
 
 ### Neden parçalı değişkenler?
 
-Komuta env değerlerini **birleştirmez** (interpolasyon yok); `valueFrom.service` yalnız URL/host, `valueFrom.secret` yalnız bir sır verir. `ad=url|token` ve `url|secret` gibi birleşik değerler manifestten üretilemez. `stack_kit` iki parçayı **doğrudan okur**; entrypoint betiği gerekmez:
+Komuta env değerlerini **literal** iletir: `valueFrom.service` bir URL/host, `valueFrom.secret` bir sır verir. Bu yüzden `ad=url|token` ve `url|secret` gibi birleşik değerleri iki parça olarak ver; `stack_kit` iki parçayı **doğrudan okur**, entrypoint betiği gerekmez:
 
 | Parça değişkenler | Kit'in kurduğu |
 |---|---|

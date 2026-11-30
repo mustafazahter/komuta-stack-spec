@@ -4,7 +4,7 @@ English · [Türkçe](tr/BRIDGE-CONTRACT.md)
 
 The bridge is a small HTTP contract that exposes a stack's **tools** to other stacks, n8n, scripts and MCP clients (such as Claude Desktop). Every stack that speaks the same contract can be connected to each other. The contract is implemented by `stack_kit` (vendored into the stack; `stack_kit/VENDORED.txt` states the version); the stack author only defines tools. The kit's own reference: komuta-stack-kit `docs/PROTOCOL.md` and `docs/API.md`.
 
-This document is the source of the contract and it lives in this repo (komuta-stack-spec); the optional komuta-stack-kit follows it. A stack can speak the same contract without the kit (see [Is the kit required? No.](WHAT-IS-A-STACK.md#is-the-kit-required-no)).
+This document is the source of the contract and it lives in this repo (komuta-stack-spec); the optional komuta-stack-kit follows it. A stack can speak the same contract without the kit (see [The kit is optional](WHAT-IS-A-STACK.md#is-the-kit-required-no)).
 
 > The `curl` and signature commands in this document were run against a real stack (`python -m app.main`) brought up from `template/`, and their outputs were verified.
 
@@ -43,7 +43,7 @@ export HOOK_SECRET=hook-secret-change-me
 
 ### Why split variables?
 
-Komuta does **not concatenate** env values (no interpolation); `valueFrom.service` gives only a URL/host, `valueFrom.secret` gives only a secret. Combined values such as `name=url|token` and `url|secret` cannot be produced from the manifest. `stack_kit` **reads the two parts directly**; no entrypoint script is needed:
+Komuta passes env values **literally**: `valueFrom.service` gives a URL/host, `valueFrom.secret` gives a secret. So give combined values such as `name=url|token` and `url|secret` as two parts; `stack_kit` **reads the two parts directly**, with no entrypoint script:
 
 | Split variables | What the kit builds |
 |---|---|

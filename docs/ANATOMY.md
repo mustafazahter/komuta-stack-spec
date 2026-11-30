@@ -29,7 +29,7 @@ The layout **with** the optional komuta-stack-kit (this is what `template/` give
 
 ## Is the kit required? No.
 
-**No.** A stack is deployable on Komuta with only `komuta.yaml` + `Dockerfile`. The validator never checks the kit's structure (its secret scan still covers every file); to pass it a stack also carries both READMEs, `LICENSE` and `.env.example`.
+**The kit is optional.** A stack is deployable on Komuta with only `komuta.yaml` + `Dockerfile`. The validator never checks the kit's structure (its secret scan still covers every file); to pass it a stack also carries both READMEs, `LICENSE` and `.env.example`.
 
 The minimal layout, without the kit:
 

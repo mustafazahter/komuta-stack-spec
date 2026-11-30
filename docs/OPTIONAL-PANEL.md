@@ -2,7 +2,7 @@ English · [Türkçe](tr/OPTIONAL-PANEL.md)
 
 # Optional admin panel (komuta-stack-ui)
 
-The stack core (`stack_kit`) has **no panel**: it has tools, bridge, MCP, webhook and Telegram; it has no HTML/CSS/JS, password or session. Stacks that want to configure things from a browser add a separate, optional package: **komuta-stack-ui** (`stack_ui`, repo folder `stack-ui/`). `stack_ui` depends on `stack_kit`; not the other way round. That is why `template/` ships without a panel. (The kit itself is optional too, see [Is the kit required? No.](WHAT-IS-A-STACK.md#is-the-kit-required-no).)
+The stack core (`stack_kit`) carries tools, bridge, MCP, webhook and Telegram. Stacks that want to configure things from a browser (HTML/CSS/JS, password, session) add a separate, optional package: **komuta-stack-ui** (`stack_ui`, repo folder `stack-ui/`). `stack_ui` depends on `stack_kit`; not the other way round. `template/` starts without the panel; add it when you need it. (The kit itself is optional too, see [The kit is optional](WHAT-IS-A-STACK.md#is-the-kit-required-no).)
 
 ## What it is for
 
@@ -91,6 +91,6 @@ The admin panel used to be in the kit core (`stack_kit.ui`); it is now in `stack
 
 komuta-stack-ui: `README.md`, `docs/UI.md`, `docs/SECURITY.md`, `docs/MIGRATION.md`. The full access model: [SECURITY.md](SECURITY.md#4-access-and-security-model).
 
-## Do not forget to copy `stack_ui` in the Dockerfile (learned in production)
+## Copy `stack_ui` in the Dockerfile too (learned in production)
 
 When you vendor the panel, also add the line `COPY stack_ui ./stack_ui` to the `Dockerfile` (like `stack_kit`). In local tests the repo root is on the Python path, so a missing line is invisible, but the image on Komuta fails to start with `ModuleNotFoundError: No module named 'stack_ui'` and the new version cannot go live (the old version keeps running). Put a small test in every stack that checks the Dockerfile copies the vendored directories (`ai-bot/tests/test_dockerfile_vendor.py` is an example).

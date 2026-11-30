@@ -8,7 +8,7 @@
 
 - `komuta.yaml`: servisleri, diskleri, veritabanlarını, sırları ve alan adlarını **tek dosyada** tanımlar.
 - `Dockerfile`: Komuta imajı bu dosyadan, kaynaktan derler.
-- `README`'ler: ne olduğunu, nasıl kurulduğunu, neyin doğrulanmadığını dürüstçe söyler (`README.md` İngilizce, `README.tr.md` Türkçe).
+- `README`'ler: ne olduğunu, nasıl kurulduğunu ve bilmekte fayda olanı (kapsam, neyin doğrulanacağı) dürüstçe söyler (`README.md` İngilizce, `README.tr.md` Türkçe).
 - `plugins/`: geliştirici alanı, **isteğe bağlı komuta-stack-kit kullanıyorsan**. Fork'layan kişi buraya araç ekler.
 - Köprü: stack'in araçlarını başka stack'lere, n8n'e ve MCP'ye açan küçük bir HTTP sözleşmesi. Kit bunu senin için uygular; kendin de uygulayabilirsin.
 
@@ -27,7 +27,7 @@ flowchart LR
 
 ## Kit şart mı? Hayır.
 
-**Hayır.** komuta-stack-kit isteğe bağlıdır.
+komuta-stack-kit **isteğe bağlıdır**.
 
 - Bir stack **yalnız `komuta.yaml` + `Dockerfile` ile Komuta'da yayınlanabilir**. `tools/validate_stack.py` ayrıca iki README'yi, `LICENSE` ve `.env.example` dosyasını bekler, ama kitin yapısını denetlemez: `stack_kit/` ve `plugins/` isteğe bağlıdır. Sır taraması yine her dosyayı okur, kit dosyaları dahil.
 - Kit (`stack_kit/`, komuta-stack-kit'ten vendor edilir) **araç/plugin, köprü, MCP, onay akışı ve isteğe bağlı kanal modülleri (Telegram/webhook)** isteyen projeler içindir. Yalnız ihtiyacın olan modülleri alırsın.
@@ -60,19 +60,19 @@ Zorunlu ve önerilen dosyaların tam listesi için [ANATOMY.md](ANATOMY.md).
 | "Bunu nasıl kurarım?" | Tek dosyayı yapıştır, planı gör, onayla. |
 | "Kendime göre değiştirebilir miyim?" | Fork'la; kit ile `plugins/` içine araç ekle, kit'siz kendi kodunu değiştir. |
 | "İki ürünü bağlayabilir miyim?" | Aynı köprü sözleşmesini konuşurlar. |
-| "Sırlarım repoya sızar mı?" | Hayır: sır değeri manifest'te durmaz, güvenli formdan girilir. |
+| "Sırlarım nereye gider?" | Tek kullanımlık güvenli forma; manifest yalnız her sırrın nasıl sağlanacağını söyler. |
 
-## Ne değildir
+## Kapsam
 
-- Bir paket yöneticisi değildir; kurulum Komuta'nın planı/uygulaması ile yapılır.
-- Hazır imaj dağıtmaz; her şey kaynaktan build edilir.
-- Komuta'nın iç işleyişini belgelemez; yalnız kullanıcıya dönük `komuta.yaml` alanlarını anlatır.
+- Komuta stack'i kendi planı/uygulaması ile kurar.
+- Her imaj stack'in Dockerfile'ıyla kaynaktan build edilir.
+- Bu repo kullanıcıya dönük `komuta.yaml` alanlarını anlatır.
 
 ## Kuruluma bakış
 
 Komuta konsolunda (`console.komuta.io/stacks/new`) repodaki `komuta.yaml` içeriğini **komuta.yaml** kutusuna yapıştır (ya da dosyayı yükle) ve **Plan oluştur**'a bas. Bir pencere ("Stack'in nereye kurulacağını seç") yalnız YAML'ın açık bıraktığı değerleri sorar: proje, Git ve registry bağlantıları, repo. Yer tutucuları önceden doldurmak zorunda değilsin (ayrıntı: [KOMUTA-YAML.md](KOMUTA-YAML.md#21-yer-tutucular-ve-konsolun-soruları)). Sonra planı incele, onayla, **Yayınla**. Planı onaylayana kadar hiçbir şey çalışmaz.
 
-Bir stack repo'su kurulum bağlantısı da sunabilir: `https://console.komuta.io/stacks/new?template=<GitHub dosya bağlantısı>` "Şablondan kur" kartını açar ve dosyayı düzenleyiciye yükler. Yalnız herkese açık bir GitHub `.yaml`/`.yml` dosyası için çalışır, özel (private) repoda çalışmaz. YAML'ı yine incelersin ve planı yine sen onaylarsın (bkz. [README-STANDARD.md](README-STANDARD.md)).
+Bir stack repo'su kurulum bağlantısı da sunabilir: `https://console.komuta.io/stacks/new?template=<GitHub dosya bağlantısı>` "Şablondan kur" kartını açar ve dosyayı düzenleyiciye yükler. Herkese açık GitHub `.yaml`/`.yml` dosyalarını yükler; özel (private) bir repo için `komuta.yaml` içeriğini yukarıdaki gibi yapıştır. İki yolda da YAML'ı incelersin ve planı sen onaylarsın (bkz. [README-STANDARD.md](README-STANDARD.md)).
 
 Alternatif olarak bir MCP ajanına bırak (bkz. [SETUP-WITH-MCP.md](SETUP-WITH-MCP.md)).
 

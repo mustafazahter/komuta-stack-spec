@@ -68,6 +68,6 @@ Topluluk önerileri: repo konularına `komuta-stack` ekle; README'ye "Komuta Sta
 
 ## Dürüstlük kuralları
 
-- Gösterdiğin her adım gerçekten çalışmış olmalı; çalışmayanı kesmeden geçme, "henüz yok" de.
+- Yalnız gerçekten çalışmış adımları göster; hâlâ üzerinde çalışılan bir şey varsa bunu kamerada açıkça söyle.
 - Fiyatları "yaklaşık/aylık" söyle; plan ekranını göster.
 - Para/işlem yapan ürünlerde demo modu ve onay akışını öne çıkar.

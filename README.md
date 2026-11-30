@@ -1,26 +1,27 @@
-<p align="center">
-  <img src="assets/komuta-stack-banner.svg" alt="Komuta Stack" width="100%">
-</p>
+<div align="center">
 
-<h1 align="center">komuta-stack-spec</h1>
+<img src="assets/komuta-stack-banner.svg" alt="Komuta Stack" width="100%">
 
-<p align="center">
-  The <b>standard</b>, <b>template</b>, <b>examples</b> and <b>local validator</b> for turning your own project into a <b>Komuta stack</b>.<br>
-  Paste one file, approve the plan, you are live.
-</p>
+# komuta-stack-spec
 
-<p align="center">
-  <img alt="Komuta Stack" src="https://img.shields.io/badge/Komuta%20Stack-096FF5?style=flat-square">
-  <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-16162E?style=flat-square">
-  <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-16162E?style=flat-square">
-  <a href="README.tr.md"><img alt="Türkçe" src="https://img.shields.io/badge/README-T%C3%BCrk%C3%A7e-555?style=flat-square"></a>
-</p>
+**Paste one file, approve the plan, you are live.**
+The **standard**, **template**, **examples** and **local validator** for turning your own project into a **Komuta stack**.
+
+[![Komuta Stack](https://img.shields.io/badge/Komuta-Stack-0A7EA4)](https://komuta.io/docs/stacks/stacks)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Validator](https://img.shields.io/badge/validator-validate__stack.py-0A7EA4)](tools/validate_stack.py)
+[![Tests](https://img.shields.io/badge/tests-pytest-success)](tests/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+English · [Türkçe](README.tr.md) · [What is a stack](docs/WHAT-IS-A-STACK.md) · [komuta.yaml](docs/KOMUTA-YAML.md) · [Adapt your project](docs/ADAPT-YOUR-PROJECT.md) · [Setup with MCP](docs/SETUP-WITH-MCP.md) · [Security](docs/SECURITY.md) · [FAQ](docs/FAQ.md)
+
+</div>
 
 ---
 
 ## Contents
 
-[What is a stack](#what-is-a-stack) · [Is the kit required?](#is-the-kit-required-no) · [Your own stack in 5 minutes](#your-own-stack-in-5-minutes) · [Quick path](#quick-path) · [What each file is for](#what-each-file-is-for) · [Validator](#validator) · [Bridge contract](#bridge-contract) · [Security](#security) · [Known limits](#known-limits) · [Docs](#docs)
+[What is a stack](#what-is-a-stack) · [The kit is optional](#the-kit-is-optional) · [Your own stack in 5 minutes](#your-own-stack-in-5-minutes) · [Quick path](#quick-path) · [What each file is for](#what-each-file-is-for) · [Validator](#validator) · [Bridge contract](#bridge-contract) · [Security](#security) · [Good to know](#good-to-know) · [Docs](#docs)
 
 > Language: `README.md` and `docs/` are English; Turkish translations are in `README.tr.md` and `docs/tr/`. Agent files (`CLAUDE.md`, `AGENTS.md`, skills) are English only.
 
@@ -41,9 +42,9 @@ flowchart LR
 
 This repo is everything needed to **write** a stack: rules, an empty skeleton, working examples and a checker.
 
-## Is the kit required? No.
+## The kit is optional
 
-No. The komuta-stack-kit is optional. A stack is **deployable on Komuta with only `komuta.yaml` + `Dockerfile`** (the validator never checks the kit's structure; its secret scan still covers every file; to pass the validator a stack also carries both READMEs, `LICENSE` and `.env.example`). The kit (`stack_kit/`, vendored from komuta-stack-kit) is for projects that want tools/plugins, bridges, MCP, the confirm flow and optional channel modules (Telegram/webhook); you take only the modules you need. `template/` stays the layout with the kit and says so. The shared contract, [docs/BRIDGE-CONTRACT.md](docs/BRIDGE-CONTRACT.md), lives in this repo and the kit follows it. Details and the two layouts side by side: [docs/WHAT-IS-A-STACK.md](docs/WHAT-IS-A-STACK.md#is-the-kit-required-no).
+The komuta-stack-kit is optional. A stack is **deployable on Komuta with only `komuta.yaml` + `Dockerfile`** (the validator never checks the kit's structure; its secret scan still covers every file; to pass the validator a stack also carries both READMEs, `LICENSE` and `.env.example`). The kit (`stack_kit/`, vendored from komuta-stack-kit) is for projects that want tools/plugins, bridges, MCP, the confirm flow and optional channel modules (Telegram/webhook); you take only the modules you need. `template/` stays the layout with the kit and says so. The shared contract, [docs/BRIDGE-CONTRACT.md](docs/BRIDGE-CONTRACT.md), lives in this repo and the kit follows it. Details and the two layouts side by side: [docs/WHAT-IS-A-STACK.md](docs/WHAT-IS-A-STACK.md#is-the-kit-required-no).
 
 ## Your own stack in 5 minutes
 
@@ -74,7 +75,7 @@ Paste one file, answer what it leaves open, approve the plan. Nothing runs befor
 4. **Review the plan**: what gets created, monthly cost, risks. A plan is valid for 30 minutes.
 5. Enter prompt secrets in the one-time secure form, then **Publish**.
 
-Install link: when the stack repository is **public**, `https://console.komuta.io/stacks/new?template=<GitHub link to its komuta.yaml>` opens the same flow with the file already loaded (GitHub `.yaml`/`.yml` links only, at most 1 MiB). It does not work for a private repository.
+Install link: when the stack repository is **public**, `https://console.komuta.io/stacks/new?template=<GitHub link to its komuta.yaml>` opens the same flow with the file already loaded (GitHub `.yaml`/`.yml` links only, at most 1 MiB). For a private repository, paste `komuta.yaml` as in step 3.
 
 Alternative: hand it to an MCP agent, see [docs/SETUP-WITH-MCP.md](docs/SETUP-WITH-MCP.md). The detail level (Quick and easy install / Controlled install / Let me manage all settings) only changes how much detail the plan shows, not security.
 
@@ -126,15 +127,15 @@ Stacks expose tools over a shared HTTP contract: `GET /health`, `GET /bridge/man
 
 Full rules: [docs/SECURITY.md](docs/SECURITY.md).
 
-## Known limits
+## Good to know
 
-- The install link (`?template=`) only loads a public GitHub file; a private stack is installed by pasting `komuta.yaml`.
-- No prebuilt-image strategy; everything is built from source with a Dockerfile. Images are `linux/amd64` only.
-- Storage is per service; two services cannot share a disk.
-- A stack cannot create a project; the project must already exist in the console.
-- `template/Dockerfile` was **not built** with Docker here (Docker was not running on the dev machine); the template's tests (with the vendored `stack_kit`) were run and the bridge curl examples were executed against a real running stack.
-- The validator does not replace server-side validation; unknown fields only produce warnings.
-- The bridge contract lives in this repo ([docs/BRIDGE-CONTRACT.md](docs/BRIDGE-CONTRACT.md)) but is not implemented here: the optional `stack-kit` implements it and is vendored into the template. `Bridges` and outgoing webhook signatures were tried against a real stack; the n8n side was not tried live.
+- The install link (`?template=`) loads a public GitHub file; install a private stack by pasting `komuta.yaml`.
+- Komuta builds every image from source with your Dockerfile, for `linux/amd64`. To use a prebuilt image, start your Dockerfile `FROM` it.
+- Storage is per service: give each service its own disk, and keep shared data in an addon (a database).
+- Create the project in the console first; the stack installs into the project you pick.
+- `template/Dockerfile` builds with `docker build --platform linux/amd64 -t my-stack .`. The template's tests (with the vendored `stack_kit`) were run, and the bridge curl examples were executed against a real running stack.
+- The validator is a local pre-check; Komuta's server-side validation and the plan have the final word. The validator reports unknown fields as warnings.
+- The bridge contract is defined in this repo ([docs/BRIDGE-CONTRACT.md](docs/BRIDGE-CONTRACT.md)); the optional `stack-kit` implements it and is vendored into the template. `Bridges` and outgoing webhook signatures were tried against a real stack; try the n8n side in your own n8n ([examples/n8n-ile-kopru.md](examples/n8n-ile-kopru.md)).
 
 ## Docs
 

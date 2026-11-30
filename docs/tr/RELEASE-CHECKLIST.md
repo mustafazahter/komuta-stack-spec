@@ -28,7 +28,7 @@ Repoyu public yapmadan önce sırayla işaretle. Kutu işaretlemeden önce komut
 
 ## Dürüstlük
 - [ ] README'deki her komut çalıştırılıp doğrulandı
-- [ ] Doğrulanmayanlar "Bilinen sınırlar"da açıkça yazılı (örn. Docker build, gerçek apply, canlı entegrasyon)
+- [ ] Kapsam bilgileri ve denenmeyenin nasıl doğrulanacağı "Bilmekte fayda var" altında açıkça yazılı (örn. Docker build, gerçek apply, canlı entegrasyon)
 - [ ] Fiyatlar "yaklaşık/aylık" ve paket adıyla yazılı
 
 ## Deneme yayını (private repo)
