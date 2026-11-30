@@ -5,7 +5,7 @@
 # komuta-stack-spec
 
 **Paste one file, approve the plan, you are live.**
-The **standard**, **template**, **examples** and **local validator** for turning your own project into a **Komuta stack**.
+The **standard**, **template**, **examples** and **local validator** for turning your own project into a **[Komuta](https://komuta.io) stack**.
 
 [![Komuta Stack](https://img.shields.io/badge/Komuta-Stack-0A7EA4)](https://komuta.io/docs/stacks/stacks)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -71,7 +71,7 @@ Paste one file, answer what it leaves open, approve the plan. Nothing runs befor
 
 1. Fork the stack (or use the original repository). You do not have to edit `komuta.yaml`: the `<...>` values may stay.
 2. Open [console.komuta.io/stacks/new](https://console.komuta.io/stacks/new).
-3. In the **Source** step paste the contents of `komuta.yaml` (or upload the file) and press **Create plan**. The console first asks for whatever the file leaves open: the project, the Git and registry connections (picked from your own lists), the repository (picked from the Git connection's repositories) and any other `<...>` value. Your answers are written into the YAML. Details: [docs/KOMUTA-YAML.md](docs/KOMUTA-YAML.md).
+3. In the **Source** step paste the contents of `komuta.yaml` (or upload the file) and press **Create plan**. The console first asks for whatever the file leaves open: the project, the Git and registry connections (picked from your own lists), the repository (picked from the Git connection's repositories) and any other `<...>` value. Your answers are written into the YAML. Details: [docs/KOMUTA-YAML.md](docs/KOMUTA-YAML.md); Komuta's own [komuta.yaml reference](https://komuta.io/docs/stacks/stack-manifest-reference).
 4. **Review the plan**: what gets created, monthly cost, risks. A plan is valid for 30 minutes.
 5. Enter prompt secrets in the one-time secure form, then **Publish**.
 
@@ -140,5 +140,7 @@ Full rules: [docs/SECURITY.md](docs/SECURITY.md).
 ## Docs
 
 [What is a stack](docs/WHAT-IS-A-STACK.md) · [Anatomy](docs/ANATOMY.md) · [komuta.yaml](docs/KOMUTA-YAML.md) · [Security](docs/SECURITY.md) · [README standard](docs/README-STANDARD.md) · [Bridge](docs/BRIDGE-CONTRACT.md) · [Adapt your project](docs/ADAPT-YOUR-PROJECT.md) · [Optional panel](docs/OPTIONAL-PANEL.md) · [Setup with MCP](docs/SETUP-WITH-MCP.md) · [Release checklist](docs/RELEASE-CHECKLIST.md) · [Community/video](docs/COMMUNITY-VIDEO.md) · [Contributing](docs/CONTRIBUTING.md) · [FAQ](docs/FAQ.md)
+
+Komuta: [What is Komuta?](https://komuta.io/docs/getting-started/concepts) · [Quick start](https://komuta.io/docs/getting-started/quick-start) · [Stacks](https://komuta.io/docs/stacks/stacks) · [All docs](https://komuta.io/docs)
 
 License: [MIT](LICENSE).

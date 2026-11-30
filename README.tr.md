@@ -5,7 +5,7 @@
 # komuta-stack-spec
 
 **Tek dosyayı yapıştır, planı onayla, yayında.**
-Kendi projeni **Komuta stack**'ine çevirmek için **standart**, **şablon**, **örnekler** ve **yerel doğrulayıcı**.
+Kendi projeni **[Komuta](https://komuta.io/tr) stack**'ine çevirmek için **standart**, **şablon**, **örnekler** ve **yerel doğrulayıcı**.
 
 [![Komuta Stack](https://img.shields.io/badge/Komuta-Stack-0A7EA4)](https://komuta.io/tr/docs/stacks/stacks)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -71,7 +71,7 @@ Tek dosyayı yapıştır, açık bıraktığı değerleri seç, planı onayla. O
 
 1. Stack'i fork'la (ya da asıl repoyu kullan). `komuta.yaml` dosyasını düzenlemen gerekmez: `<...>` değerleri kalabilir.
 2. [console.komuta.io/stacks/new](https://console.komuta.io/stacks/new) aç.
-3. **Kaynak** adımında `komuta.yaml` içeriğini yapıştır (ya da dosyayı yükle) ve **Plan oluştur**'a bas. Konsol önce dosyanın açık bıraktığı değerleri sorar: proje, Git ve registry bağlantıları (kendi listelerinden seçilir), repo (Git bağlantısının repolarından seçilir) ve diğer `<...>` değerleri. Cevapların YAML'a yazılır. Ayrıntı: [docs/tr/KOMUTA-YAML.md](docs/tr/KOMUTA-YAML.md).
+3. **Kaynak** adımında `komuta.yaml` içeriğini yapıştır (ya da dosyayı yükle) ve **Plan oluştur**'a bas. Konsol önce dosyanın açık bıraktığı değerleri sorar: proje, Git ve registry bağlantıları (kendi listelerinden seçilir), repo (Git bağlantısının repolarından seçilir) ve diğer `<...>` değerleri. Cevapların YAML'a yazılır. Ayrıntı: [docs/tr/KOMUTA-YAML.md](docs/tr/KOMUTA-YAML.md); Komuta'nın kendi [komuta.yaml referansı](https://komuta.io/tr/docs/stacks/stack-manifest-reference).
 4. **Planı incele**: ne kurulacak, aylık maliyet, riskler. Plan 30 dakika geçerlidir.
 5. Prompt sırlarını tek kullanımlık güvenli forma gir, **Yayınla**.
 
@@ -140,5 +140,7 @@ Tam kurallar: [docs/tr/SECURITY.md](docs/tr/SECURITY.md).
 ## Belgeler
 
 [Stack nedir](docs/tr/WHAT-IS-A-STACK.md) · [Anatomi](docs/tr/ANATOMY.md) · [komuta.yaml](docs/tr/KOMUTA-YAML.md) · [Güvenlik](docs/tr/SECURITY.md) · [README standardı](docs/tr/README-STANDARD.md) · [Köprü](docs/tr/BRIDGE-CONTRACT.md) · [Projeni uyarla](docs/tr/ADAPT-YOUR-PROJECT.md) · [İsteğe bağlı panel](docs/tr/OPTIONAL-PANEL.md) · [MCP ile kurulum](docs/tr/SETUP-WITH-MCP.md) · [Yayın kontrol listesi](docs/tr/RELEASE-CHECKLIST.md) · [Topluluk/video](docs/tr/COMMUNITY-VIDEO.md) · [Katkı](docs/tr/CONTRIBUTING.md) · [SSS](docs/tr/FAQ.md)
+
+Komuta: [Komuta nedir?](https://komuta.io/tr/docs/getting-started/concepts) · [Hızlı başlangıç](https://komuta.io/tr/docs/getting-started/quick-start) · [Stack'ler](https://komuta.io/tr/docs/stacks/stacks) · [Tüm dokümanlar](https://komuta.io/tr/docs)
 
 Lisans: [MIT](LICENSE).
