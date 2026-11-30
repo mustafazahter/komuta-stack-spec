@@ -10,7 +10,7 @@ Hedef: izleyici stack'i kurmaya ve **kendi stack'ini yapmaya** çekilsin.
 |---|---|---|
 | 0:00-0:15 | Kanca | Sonucu göster: çalışan şey (bot cevap veriyor, grafik akıyor). "Bunu 5 dakikada kuruyorsun." |
 | 0:15-0:45 | Ne bu | Stack nedir (tek repo, tek dosya), bu stack ne yapar. Şema. |
-| 0:45-2:15 | Kurulum | Fork → `komuta.yaml` doldur → console.komuta.io/stacks/new → Kaynak → yapıştır → Planı incele → sırlar (güvenli form) → Yayınla. Gerçek zamanlı kes, bekleme anlarını hızlandır. |
+| 0:45-2:15 | Kurulum | console.komuta.io/stacks/new → Kaynak → `komuta.yaml` yapıştır → **Plan oluştur** → "Stack'in nereye kurulacağını seç" penceresi (proje, bağlantılar, repo) → planı incele → sırlar (güvenli form) → Yayınla. Yer tutucuları önceden doldurmak gerekmez. Gerçek zamanlı kes, bekleme anlarını hızlandır. |
 | 2:15-3:15 | Kullanım | 2-3 gerçek komut/araç. Onay akışını göster (iki adım). |
 | 3:15-4:15 | Kendine göre yap | `plugins/` içine 10 satırlık araç ekle, push et, yeniden deploy, yeni araç çalışıyor. |
 | 4:15-4:45 | Bağlama | Köprü: n8n veya ikinci stack ile bağla (kısa). |
@@ -20,8 +20,8 @@ Hedef: izleyici stack'i kurmaya ve **kendi stack'ini yapmaya** çekilsin.
 
 - [ ] Başlık planı: stack adı + tek cümle vaat
 - [ ] Şema (README'deki mermaid) ekran görüntüsü
-- [ ] Fork düğmesi, `komuta.yaml` düzenleme (yer tutucuları doldurma)
-- [ ] Konsol: `stacks/new` sayfası, yapıştırma, **Planı incele** ekranı (maliyet görünür)
+- [ ] Repodaki `komuta.yaml` (yer tutucular olduğu gibi duruyor)
+- [ ] Konsol: `stacks/new` sayfası, yapıştırma, **Plan oluştur**, "Stack'in nereye kurulacağını seç" penceresi, plan inceleme ekranı (harcama limiti ve kaynak başı maliyet görünür)
 - [ ] Güvenli sır formu (**değerleri bulanıklaştır / sahte değer**, gerçek token'ı asla gösterme)
 - [ ] Yayınla → koşu durumu (Kuyrukta → Hazırlanıyor → Başarılı)
 - [ ] Ürünün çalıştığı an (Telegram/arayüz)
@@ -42,8 +42,8 @@ Hedef: izleyici stack'i kurmaya ve **kendi stack'ini yapmaya** çekilsin.
 <STACK-ADI>: <tek cümlelik vaat>
 
 Kurulum (5 dk): <repo-adresi>
-1. Repoyu fork et, komuta.yaml içindeki <...> değerlerini doldur
-2. console.komuta.io/stacks/new > Kaynak > YAML yapıştır (ya da dosyayı yükle)
+1. console.komuta.io/stacks/new > Kaynak > komuta.yaml yapıştır (ya da dosyayı yükle) > Plan oluştur
+2. "Stack'in nereye kurulacağını seç" penceresini cevapla (proje, bağlantılar, repo); YAML'ı önceden düzenlemek gerekmez
 3. Planı incele > sırları güvenli forma gir > Yayınla
 
 00:00 Kanca

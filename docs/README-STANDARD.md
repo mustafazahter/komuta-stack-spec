@@ -22,8 +22,9 @@ Every stack ships an English **README.md** (primary) and a Turkish **README.tr.m
 1. **Title block** (centered): name, one-line promise, badges (Komuta Stack, MIT, language link). A logo/banner if you like.
 2. **Contents**: links to the sections.
 3. **What it is**: two or three sentences + a mermaid diagram.
-4. **Install**: the "in 5 minutes" flow. Honest wording: the console has no URL prefill; the `komuta.yaml` contents are pasted and the plan is approved.
-   - Fork → fill in `<...>` → `console.komuta.io/stacks/new` → Source → komuta.yaml → Review the plan → Publish.
+4. **Install**: the "in 5 minutes" flow. Honest wording: the `komuta.yaml` contents are pasted (or loaded with a template link), **Create plan** asks for what the YAML leaves open, and the plan is approved; nothing runs before that.
+   - `console.komuta.io/stacks/new` → Source → paste or upload `komuta.yaml` → **Create plan** → the "Choose where this Stack goes" dialog (project, connections, repo) → review the plan → Publish. The reader does not have to fill in the placeholders first; see [KOMUTA-YAML.md](KOMUTA-YAML.md#21-placeholders-and-the-consoles-questions).
+   - If the repo is **public**, add an "Install on Komuta" link: `https://console.komuta.io/stacks/new?template=<GitHub file link>`, e.g. `https://console.komuta.io/stacks/new?template=https://github.com/<user>/<repo>/blob/main/komuta.yaml`. It opens the "Install from a template" card. Only public GitHub `.yaml`/`.yml` links are accepted (`github.com/.../blob|raw/...` or `raw.githubusercontent.com/...`), at most 1 MiB, fetched without credentials. It only fills the editor: the reader reviews the YAML and nothing runs before the plan is approved. It does not work for a private repo.
    - A link to installation with MCP.
 5. **Options**: a table (field, default, description, monthly cost). Manifests with options live under `examples/`.
 6. **Security**: secret handling, the confirm rule, safe defaults.
@@ -36,14 +37,14 @@ Every stack ships an English **README.md** (primary) and a Turkish **README.tr.m
 - **No command that does not work.** Every command in the README must have been run and verified. Mark the unverified as "not verified".
 - **No unverified claim.** To say "tested", run the test.
 - Prices are written with the package name and as "approximate/monthly"; the Komuta plan shows the exact figure.
-- Terms are as in the console: Source, komuta.yaml, Review the plan, Publish; Secret is not translated.
+- Terms are as in the console: Source, komuta.yaml, Create plan, Publish; Secret is not translated.
 - Code identifiers are English; the explanations follow the language of the file.
 - No personal values, real tokens or real chat ids.
 - The heading order and section names match between README.md and README.tr.md.
 
 ## Feedback to Komuta
 
-State a limit that comes from Komuta (e.g. no URL prefill, a per-path access rule cannot be written in the manifest) honestly under "Known limits". Gaps and suggestions passed on to the Komuta team: [KOMUTA-EKIBINE-NOTLAR.md](../../docs/KOMUTA-EKIBINE-NOTLAR.md) (in the komuta-stack monorepo); give a link, do not copy the document.
+State a limit that comes from Komuta (e.g. the install link does not work for a private repo, a per-path access rule cannot be written in the manifest) honestly under "Known limits". Gaps and suggestions passed on to the Komuta team: [KOMUTA-EKIBINE-NOTLAR.md](../../docs/KOMUTA-EKIBINE-NOTLAR.md) (in the komuta-stack monorepo); give a link, do not copy the document.
 
 ## Validator
 

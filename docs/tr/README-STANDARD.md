@@ -22,8 +22,9 @@ Her stack **README.md** (İngilizce, ana) ve **README.tr.md** (Türkçe çeviri)
 1. **Başlık bloğu** (ortalanmış): ad, tek cümlelik vaat, rozetler (Komuta Stack, MIT, dil bağlantısı). Gerekirse logo/afiş.
 2. **İçindekiler**: bölümlere bağlantılar.
 3. **Nedir**: iki üç cümle + bir mermaid şeması.
-4. **Kurulum**: "5 dakikada" akışı. Dürüst anlatım: konsolda URL ile ön-doldurma yoktur; `komuta.yaml` içeriği yapıştırılır, plan onaylanır.
-   - Fork → `<...>` doldur → `console.komuta.io/stacks/new` → Kaynak → komuta.yaml → Planı incele → Yayınla.
+4. **Kurulum**: "5 dakikada" akışı. Dürüst anlatım: `komuta.yaml` içeriği yapıştırılır (ya da şablon bağlantısıyla yüklenir), **Plan oluştur** YAML'ın açık bıraktığı değerleri sorar, plan onaylanır; ondan önce hiçbir şey çalışmaz.
+   - `console.komuta.io/stacks/new` → Kaynak → `komuta.yaml` yapıştır ya da yükle → **Plan oluştur** → "Stack'in nereye kurulacağını seç" penceresi (proje, bağlantılar, repo) → planı incele → Yayınla. Okuyucunun yer tutucuları önceden doldurması gerekmez; bkz. [KOMUTA-YAML.md](KOMUTA-YAML.md#21-yer-tutucular-ve-konsolun-soruları).
+   - Repo **herkese açıksa** bir "Komuta'ya kur" bağlantısı ekle: `https://console.komuta.io/stacks/new?template=<GitHub dosya bağlantısı>`, örn. `https://console.komuta.io/stacks/new?template=https://github.com/<kullanici>/<repo>/blob/main/komuta.yaml`. "Şablondan kur" kartını açar. Yalnız herkese açık GitHub `.yaml`/`.yml` bağlantıları kabul edilir (`github.com/.../blob|raw/...` ya da `raw.githubusercontent.com/...`), en çok 1 MiB, kimlik bilgisi olmadan çekilir. Yalnızca düzenleyiciyi doldurur: okuyucu YAML'ı inceler ve plan onaylanmadan hiçbir şey çalışmaz. Özel (private) repoda çalışmaz.
    - MCP ile kurulum bağlantısı.
 5. **Seçenekler**: tablo (alan, varsayılan, açıklama, aylık maliyet). Opsiyonlu manifestler `examples/` altında.
 6. **Güvenlik**: sır yönetimi, onay kuralı, güvenli varsayılanlar.
@@ -36,14 +37,14 @@ Her stack **README.md** (İngilizce, ana) ve **README.tr.md** (Türkçe çeviri)
 - **Çalışmayan komut yok.** README'deki her komut çalıştırıp doğrulanmış olmalı. Doğrulanmayanı "doğrulanmadı" diye işaretle.
 - **Doğrulanmamış iddia yok.** "Test edildi" demek için testi çalıştır.
 - Fiyatlar paket adıyla ve "yaklaşık/aylık" olarak yazılır; kesin rakamı Komuta planı gösterir.
-- Terimler konsoldaki gibi: Kaynak, komuta.yaml, Planı incele, Yayınla; Secret çevrilmez.
+- Terimler konsoldaki gibi: Kaynak, komuta.yaml, Plan oluştur, Yayınla; Secret çevrilmez.
 - Kod tanımlayıcıları İngilizce, açıklamalar dosyanın diliyle.
 - Kişisel değer, gerçek token, gerçek chat id yok.
 - Başlık sırası ve bölüm adları README.md ile README.tr.md arasında eşleşir.
 
 ## Komuta'ya geri bildirim
 
-README'de Komuta'dan kaynaklanan bir sınırı (örn. URL ile ön-doldurma yok, yol bazlı erişim kuralı manifestte yazılamıyor) "Bilinen sınırlar"da dürüstçe belirt. Komuta ekibine iletilen eksikler ve öneriler: [KOMUTA-EKIBINE-NOTLAR.md](../../../docs/KOMUTA-EKIBINE-NOTLAR.md) (komuta-stack monorepo'sunda); belgeyi kopyalama, bağlantı ver.
+README'de Komuta'dan kaynaklanan bir sınırı (örn. kurulum bağlantısı özel repoda çalışmıyor, yol bazlı erişim kuralı manifestte yazılamıyor) "Bilinen sınırlar"da dürüstçe belirt. Komuta ekibine iletilen eksikler ve öneriler: [KOMUTA-EKIBINE-NOTLAR.md](../../../docs/KOMUTA-EKIBINE-NOTLAR.md) (komuta-stack monorepo'sunda); belgeyi kopyalama, bağlantı ver.
 
 ## Doğrulayıcı
 

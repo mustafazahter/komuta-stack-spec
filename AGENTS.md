@@ -20,13 +20,14 @@ uv venv --python 3.12 && uv pip install -r requirements-dev.txt
 .venv/bin/python tools/validate_stack.py template --allow-placeholders
 .venv/bin/python tools/validate_stack.py examples/tek-servis.yaml --allow-placeholders
 .venv/bin/python tools/validate_stack.py <stack-dir> --strict
+.venv/bin/python tools/validate_stack.py <stack-dir>/komuta.yaml --allow-placeholders --console
 ```
 
 ## Rules
 
 - Manifest rules only from verified information: `docs/KOMUTA-YAML.md`. No made-up fields.
 - Do not describe Komuta internals; only the user-facing `komuta.yaml` fields.
-- The Komuta console has no URL prefill; write "paste one file, approve the plan" instead of "one click".
+- Console install flow (verified in the console source): pasting or uploading `komuta.yaml` and pressing **Create plan** first asks for what the file leaves open (project; Git/registry connection when a service builds from source; a repository holding `<...>`, picked from the Git connection; any other `<name>` as free text) and writes the answers into the YAML. `?template=<public GitHub komuta.yaml link>` opens the same flow (public files only, <= 1 MiB). Write "paste one file, approve the plan", never "one click" or "no approval". Placeholders the console recognises: `<` + an ASCII letter + letters/digits/space/`_`/`.`/`-` (<= 63) + `>`; never put `<...>` in a value line's trailing comment (the console asks it too). `tools/validate_stack.py --console` mirrors these rules; keep it in step with the console.
 - A new validator rule = a passing + a failing test.
 - The komuta-stack-kit is OPTIONAL: a stack is deployable on Komuta with only `komuta.yaml` + `Dockerfile` (the validator also expects the READMEs, `LICENSE` and `.env.example`). Never make the validator, a doc or the README suggest the kit is mandatory.
 - Language rule (this repo defines it for all stacks): `README.md` English + `README.tr.md` Turkish; docs English in `docs/` with Turkish in `docs/tr/`; agent files (`CLAUDE.md`, `AGENTS.md`, skills) English only.

@@ -25,13 +25,15 @@ flowchart LR
 
 ## Kurulum
 
-Tek dosyayı yapıştır, planı onayla (Komuta konsolunda URL ile ön-doldurma yoktur):
+Tek dosyayı yapıştır, açık bıraktığı değerleri cevapla, planı onayla. Sen onaylamadan hiçbir şey çalışmaz:
 
-1. Bu repoyu fork et, `komuta.yaml` içindeki `<...>` değerlerini doldur (proje adı, Git bağlantı adı, repo adresi).
-2. [console.komuta.io/stacks/new](https://console.komuta.io/stacks/new) aç.
-3. **Kaynak** adımında `komuta.yaml` içeriğini kutuya yapıştır.
-4. **Planı incele**: ne kurulacağını ve aylık maliyeti gör (plan 30 dakika geçerlidir).
+1. [console.komuta.io/stacks/new](https://console.komuta.io/stacks/new) aç.
+2. **Kaynak** adımında `komuta.yaml` içeriğini kutuya yapıştır (ya da dosyayı yükle) ve **Plan oluştur**'a bas.
+3. "Stack'in nereye kurulacağını seç" penceresi `komuta.yaml`'ın açık bıraktığı değerleri sorar (proje, Git ve registry bağlantıları, repo). Önce `<...>` değerlerini doldurman gerekmez; cevapların YAML'a yazılır.
+4. Planı incele: ne kurulacağını ve aylık maliyeti gör (plan 30 dakika geçerlidir).
 5. Gerekirse gizli değerleri tek kullanımlık güvenli formda gir, sonra **Yayınla**.
+
+Kurulum bağlantısı (yalnız herkese açık repo): [Komuta'ya kur](https://console.komuta.io/stacks/new?template=https://github.com/<SAHIP>/<REPO>/blob/main/komuta.yaml) "Şablondan kur" kartını, `komuta.yaml` düzenleyiciye yüklenmiş halde açar; 3-5. adımlar aynıdır. Özel (private) repoda çalışmaz.
 
 MCP ajanıyla kurulum için: stack-spec `docs/tr/SETUP-WITH-MCP.md`.
 

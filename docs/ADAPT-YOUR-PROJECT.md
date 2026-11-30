@@ -59,7 +59,7 @@ Rules: values are literal, no concatenation; a sensitive name (`...TOKEN` etc.) 
 
 Copy `template/komuta.yaml` or the matching example:
 
-1. Fill in the `name`, `target.project`, `target.connections.git`, `services[].source.repository` placeholders (whoever publishes will write their own values; placeholders stay in the repo).
+1. The `name`, `target.project`, `target.connections.git`, `services[].source.repository` placeholders do not have to be filled in: leave them and the console asks for them in a dialog when the plan is created ([KOMUTA-YAML.md](KOMUTA-YAML.md#21-placeholders-and-the-consoles-questions)). Still validate before release; placeholders stay in the repo only for what the reader supplies.
 2. `compute.plan`: `dz-nano` is free but very small; `dz-dev` is enough for most services. Heavy work (Wine/MT5 and the like) takes `dz-premium`.
 3. `network.public` only if needed.
 4. `apply.createMissingProject: false`.
@@ -80,7 +80,7 @@ The Dockerfile must copy the `plugins/` folder into the image (it does in the te
 
 ```sh
 python tools/validate_stack.py ../my-stack --allow-placeholders   # if placeholders remain
-python tools/validate_stack.py ../my-stack                          # before release: no placeholders
+python tools/validate_stack.py ../my-stack                          # before release: lists every placeholder still left
 ```
 
 Fix errors with the error table in [KOMUTA-YAML.md](KOMUTA-YAML.md). If you use an agent with Komuta MCP, also have the manifest validated on the server side ([SETUP-WITH-MCP.md](SETUP-WITH-MCP.md)).

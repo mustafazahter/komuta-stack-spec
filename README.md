@@ -66,13 +66,15 @@ Converting an existing project: [docs/ADAPT-YOUR-PROJECT.md](docs/ADAPT-YOUR-PRO
 
 ## Quick path
 
-The Komuta console has **no** URL prefill (`?repo=` and the like). "One click" means: paste one file, approve the plan.
+Paste one file, answer what it leaves open, approve the plan. Nothing runs before you approve.
 
-1. Fork the stack and fill in the `<...>` values in `komuta.yaml` (project name, Git connection name, repo URL).
+1. Fork the stack (or use the original repository). You do not have to edit `komuta.yaml`: the `<...>` values may stay.
 2. Open [console.komuta.io/stacks/new](https://console.komuta.io/stacks/new).
-3. In the **Source** step paste the contents of `komuta.yaml`.
+3. In the **Source** step paste the contents of `komuta.yaml` (or upload the file) and press **Create plan**. The console first asks for whatever the file leaves open: the project, the Git and registry connections (picked from your own lists), the repository (picked from the Git connection's repositories) and any other `<...>` value. Your answers are written into the YAML. Details: [docs/KOMUTA-YAML.md](docs/KOMUTA-YAML.md).
 4. **Review the plan**: what gets created, monthly cost, risks. A plan is valid for 30 minutes.
 5. Enter prompt secrets in the one-time secure form, then **Publish**.
+
+Install link: when the stack repository is **public**, `https://console.komuta.io/stacks/new?template=<GitHub link to its komuta.yaml>` opens the same flow with the file already loaded (GitHub `.yaml`/`.yml` links only, at most 1 MiB). It does not work for a private repository.
 
 Alternative: hand it to an MCP agent, see [docs/SETUP-WITH-MCP.md](docs/SETUP-WITH-MCP.md). The detail level (Quick and easy install / Controlled install / Let me manage all settings) only changes how much detail the plan shows, not security.
 
@@ -126,7 +128,7 @@ Full rules: [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Known limits
 
-- No URL prefill in the Komuta console; install is "paste and approve the plan".
+- The install link (`?template=`) only loads a public GitHub file; a private stack is installed by pasting `komuta.yaml`.
 - No prebuilt-image strategy; everything is built from source with a Dockerfile. Images are `linux/amd64` only.
 - Storage is per service; two services cannot share a disk.
 - A stack cannot create a project; the project must already exist in the console.

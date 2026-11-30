@@ -10,7 +10,7 @@ Goal: draw the viewer into installing the stack and **building their own**.
 |---|---|---|
 | 0:00-0:15 | Hook | Show the result: the thing running (the bot answering, a chart streaming). "You set this up in 5 minutes." |
 | 0:15-0:45 | What it is | What a stack is (one repo, one file), what this stack does. Diagram. |
-| 0:45-2:15 | Install | Fork → fill in `komuta.yaml` → console.komuta.io/stacks/new → Source → paste → Review the plan → secrets (secure form) → Publish. Cut in real time, speed up the waiting moments. |
+| 0:45-2:15 | Install | console.komuta.io/stacks/new → Source → paste `komuta.yaml` → **Create plan** → the "Choose where this Stack goes" dialog (project, connections, repo) → review the plan → secrets (secure form) → Publish. Filling in the placeholders beforehand is not needed. Cut in real time, speed up the waiting moments. |
 | 2:15-3:15 | Use | 2-3 real commands/tools. Show the confirm flow (two steps). |
 | 3:15-4:15 | Make it yours | Add a 10-line tool under `plugins/`, push, redeploy, the new tool works. |
 | 4:15-4:45 | Connect | Bridge: connect with n8n or a second stack (short). |
@@ -20,8 +20,8 @@ Goal: draw the viewer into installing the stack and **building their own**.
 
 - [ ] Title plan: stack name + one-line promise
 - [ ] Screenshot of the diagram (the mermaid in the README)
-- [ ] The Fork button, editing `komuta.yaml` (filling in the placeholders)
-- [ ] Console: the `stacks/new` page, pasting, the **Review the plan** screen (cost visible)
+- [ ] The `komuta.yaml` in the repo (placeholders left as they are)
+- [ ] Console: the `stacks/new` page, pasting, **Create plan**, the "Choose where this Stack goes" dialog, the plan review screen (spending limit and cost per resource visible)
 - [ ] The secure secret form (**blur the values / use fake values**, never show a real token)
 - [ ] Publish → run status (Queued → Preparing → Succeeded)
 - [ ] The moment the product works (Telegram/UI)
@@ -42,8 +42,8 @@ Goal: draw the viewer into installing the stack and **building their own**.
 <STACK-NAME>: <one-line promise>
 
 Install (5 min): <repo-url>
-1. Fork the repo, fill in the <...> values in komuta.yaml
-2. console.komuta.io/stacks/new > Source > paste the YAML (or upload the file)
+1. console.komuta.io/stacks/new > Source > paste komuta.yaml (or upload the file) > Create plan
+2. Answer the "Choose where this Stack goes" dialog (project, connections, repo); no need to edit the YAML first
 3. Review the plan > enter the secrets in the secure form > Publish
 
 00:00 Hook

@@ -3,7 +3,7 @@ English · [Türkçe](tr/FAQ.md)
 # Frequently asked questions
 
 **Is "one click" really one click?**
-No; the honest version: the Komuta console has no URL prefill such as `?repo=`. You paste the contents of the repo's `komuta.yaml` into the **komuta.yaml** box on the `console.komuta.io/stacks/new` page, then **Review the plan** and **Publish**. Or you hand it to an MCP agent.
+Not quite; the honest version: a repo can offer an install link, `https://console.komuta.io/stacks/new?template=<GitHub file link>`, which opens the console with its `komuta.yaml` loaded into the editor (public GitHub files only). Or you paste the contents of the repo's `komuta.yaml` into the **komuta.yaml** box on the `console.komuta.io/stacks/new` page. Either way: **Create plan**, answer the "Choose where this Stack goes" dialog (project, connections, repo), review the plan, **Publish**. Nothing runs until you approve the plan. You do not have to fill in the placeholders first. Or you hand it to an MCP agent.
 
 **What if the project does not exist?**
 A stack cannot create a project. Create the project in the console and write its name into `target.project`. Keep `apply.createMissingProject: false`.

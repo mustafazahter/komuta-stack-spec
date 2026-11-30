@@ -66,13 +66,15 @@ Mevcut bir projeyi çeviriyorsan: [docs/tr/ADAPT-YOUR-PROJECT.md](docs/tr/ADAPT-
 
 ## Hızlı yol
 
-Komuta konsolunda URL ile ön-doldurma (`?repo=` gibi) **yoktur**. "Tek tık" şudur: tek dosyayı yapıştır, planı onayla.
+Tek dosyayı yapıştır, açık bıraktığı değerleri seç, planı onayla. Onaylamadan hiçbir şey çalışmaz.
 
-1. Stack'i fork'la, `komuta.yaml` içindeki `<...>` değerlerini doldur (proje adı, Git bağlantı adı, repo adresi).
+1. Stack'i fork'la (ya da asıl repoyu kullan). `komuta.yaml` dosyasını düzenlemen gerekmez: `<...>` değerleri kalabilir.
 2. [console.komuta.io/stacks/new](https://console.komuta.io/stacks/new) aç.
-3. **Kaynak** adımında `komuta.yaml` içeriğini kutuya yapıştır.
+3. **Kaynak** adımında `komuta.yaml` içeriğini yapıştır (ya da dosyayı yükle) ve **Plan oluştur**'a bas. Konsol önce dosyanın açık bıraktığı değerleri sorar: proje, Git ve registry bağlantıları (kendi listelerinden seçilir), repo (Git bağlantısının repolarından seçilir) ve diğer `<...>` değerleri. Cevapların YAML'a yazılır. Ayrıntı: [docs/tr/KOMUTA-YAML.md](docs/tr/KOMUTA-YAML.md).
 4. **Planı incele**: ne kurulacak, aylık maliyet, riskler. Plan 30 dakika geçerlidir.
 5. Prompt sırlarını tek kullanımlık güvenli forma gir, **Yayınla**.
+
+Kurulum bağlantısı: stack reposu **herkese açıksa** `https://console.komuta.io/stacks/new?template=<komuta.yaml dosyasının GitHub bağlantısı>` aynı akışı dosya yüklenmiş olarak açar (yalnız GitHub `.yaml`/`.yml` bağlantıları, en çok 1 MiB). Özel (private) repoda çalışmaz.
 
 Alternatif: bir MCP ajanına bırak, bkz. [docs/tr/SETUP-WITH-MCP.md](docs/tr/SETUP-WITH-MCP.md). Detay seviyesi (Hızlı ve kolay kurulum / Kontrollü kurulum / Tüm ayarları ben yöneteyim) yalnız planın ne kadar ayrıntı göstereceğini değiştirir, güvenliği değiştirmez.
 
@@ -126,7 +128,7 @@ Tam kurallar: [docs/tr/SECURITY.md](docs/tr/SECURITY.md).
 
 ## Bilinen sınırlar
 
-- Komuta konsolunda URL ile ön-doldurma yok; kurulum "yapıştır ve planı onayla"dır.
+- Kurulum bağlantısı (`?template=`) yalnız herkese açık bir GitHub dosyasını yükler; özel bir stack `komuta.yaml` yapıştırılarak kurulur.
 - Hazır imaj stratejisi yok; her şey Dockerfile ile kaynaktan build edilir. İmaj yalnız `linux/amd64`.
 - Depolama servise özeldir; iki servis aynı diski paylaşamaz.
 - Stack proje yaratamaz; proje panelde önceden bulunmalıdır.

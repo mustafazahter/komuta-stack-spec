@@ -73,7 +73,39 @@ target:
     registry: komuta
 ```
 
-Başkasının fork'layıp kullanacağı repoda `project` ve `connections.git` yer tutucudur (`<proje-adi>`): herkesin kendi adı farklıdır.
+Başkasının kullanacağı repoda `project` ve `connections.git` yer tutucudur (`<proje-adi>`) ya da hiç yazılmaz: herkesin kendi adı farklıdır, konsol bunları sorar (bkz. 2.1).
+
+### 2.1 Yer tutucular ve konsolun soruları
+
+Paylaşılan bir stack'in kişiye özgü değerlerini elle doldurmak zorunda değilsin. `komuta.yaml` konsolda yapıştırılsa, yüklense ya da düzenleyicide yazılsa da **Plan oluştur** önce YAML'ın açık bıraktığı değerleri sorar; pencerenin başlığı "Stack'in nereye kurulacağını seç" (İngilizce konsolda "Choose where this Stack goes"). Cevaplar plan oluşturulmadan önce YAML'a yazılır, düzenleyici planlanan metni gösterir. Planı onaylayana kadar hiçbir şey çalışmaz. Yani yayınlanan bir stack proje ya da bağlantı adı yazmak zorunda değildir: yer tutucu bırak ya da `target` değerlerini hiç yazma.
+
+| YAML'da | Konsol ne sorar | Neye dönüşür |
+|---|---|---|
+| `target.project` altında `<ad>` | Proje seçici. Proje her zaman okuyucunun seçimidir; stack proje yaratmaz. | Seçilen proje |
+| `target.connections.git` altında `<ad>` | Git bağlantısı seçici | Seçilen Git bağlantısı |
+| `target.connections.registry` altında `<ad>` | Container registry bağlantısı seçici | Seçilen registry bağlantısı |
+| Başka her yerde `<ad>` | Serbest metin. Boş bırakılırsa yer tutucu olduğu gibi kalır. | Yazdığın metin |
+| `services[].source.repository` içinde `<ad>` (örn. `https://github.com/<kullanici>/<repo>.git`) | Git bağlantısının repo listesinden tek bir repo seçilir. Aynı repoyu paylaşan servisler tek seçim paylaşır; listede tam bir eşleşme varsa otomatik seçilir; Komuta repoları listeleyemiyorsa URL'yi elle yaz. | Seçilen repo |
+| `target.project` hiç yazılmamış | Her zaman sorulur | `target` altına eklenir |
+| `target.connections.git` / `.registry` hiç yazılmamış | Yalnız bir servis kaynaktan derleniyorsa sorulur (`build.strategy`'si `image` olmayan servis) | `target` altına eklenir |
+
+Hesabında tek bir Git ya da registry bağlantısı varsa otomatik doldurulur.
+
+Konsolun yer tutucu saydığı biçim:
+
+- `<`, sonra bir harf, sonra harf, rakam, boşluk, `_`, `.` ya da `-` (en çok 63 karakter), sonra `>`. Yalnız ASCII harf.
+- Türkçe harf (ı, ş, ğ ...), `/` içeren ya da rakamla başlayan içerik yer tutucu **sayılmaz**: konsol sormaz.
+- Tam yorum satırındaki (`#` ile başlayan) yer tutucular sorulmaz. Ama bir **değer satırının sonundaki** yorumda (`value: x  # /hook/<ad>`) geçen `<ad>` yanlışlıkla sorulur: değer satırı yorumlarında `<...>` kullanma.
+- `|` ya da `>` blok metninin içindeki satırlar anahtar değil metin sayılır; oradaki yer tutucular düz değer olarak (serbest metin) sorulur.
+
+Konsolda ayrıca:
+
+- Plan incelemede harcama limiti ve kaynak başı maliyet görünür.
+- Başarılı uygulamadan sonra konsol "Kurulum notları"nı ve çıktıları gösterir (bkz. [7.6.1](#761-notes-ve-outputs)).
+- Komuta'nın ürettiği bir sır (`source: generate`) Stack sayfasından bir kez gösterilebilir.
+- Bir Stack, Stack sayfasından silinebilir.
+
+README için kurulum bağlantısı: [README-STANDARD.md](README-STANDARD.md).
 
 ## 3. apply
 

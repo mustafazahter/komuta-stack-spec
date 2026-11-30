@@ -3,7 +3,7 @@
 # Sık sorulan sorular
 
 **"Tek tık" gerçekten tek tık mı?**
-Hayır, dürüst hali: Komuta konsolunda `?repo=` gibi URL ile ön-doldurma yoktur. Repodaki `komuta.yaml` içeriğini `console.komuta.io/stacks/new` sayfasındaki **komuta.yaml** kutusuna yapıştırır, **Planı incele** ve **Yayınla** dersin. Ya da MCP ajanına bırakırsın.
+Tam değil, dürüst hali: bir repo kurulum bağlantısı sunabilir, `https://console.komuta.io/stacks/new?template=<GitHub dosya bağlantısı>`; bu, konsolu `komuta.yaml` düzenleyiciye yüklenmiş halde açar (yalnız herkese açık GitHub dosyaları). Ya da repodaki `komuta.yaml` içeriğini `console.komuta.io/stacks/new` sayfasındaki **komuta.yaml** kutusuna yapıştırırsın. İki yolda da: **Plan oluştur**, "Stack'in nereye kurulacağını seç" penceresini cevapla (proje, bağlantılar, repo), planı incele, **Yayınla**. Planı onaylayana kadar hiçbir şey çalışmaz. Yer tutucuları önceden doldurmak zorunda değilsin. Ya da MCP ajanına bırakırsın.
 
 **Proje yoksa?**
 Stack proje yaratamaz. Projeyi panelde oluştur, adını `target.project`'e yaz. `apply.createMissingProject: false` kalsın.

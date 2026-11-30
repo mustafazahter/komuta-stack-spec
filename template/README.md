@@ -25,13 +25,15 @@ flowchart LR
 
 ## Install
 
-Paste one file, approve the plan (the Komuta console has no URL prefill):
+Paste one file, answer what it leaves open, approve the plan. Nothing runs before you approve it:
 
-1. Fork this repo and fill in the `<...>` values in `komuta.yaml` (project name, Git connection name, repo URL).
-2. Open [console.komuta.io/stacks/new](https://console.komuta.io/stacks/new).
-3. In the **Source** step paste the contents of `komuta.yaml` into the box.
-4. **Review the plan**: see what gets created and the monthly cost (a plan is valid for 30 minutes).
+1. Open [console.komuta.io/stacks/new](https://console.komuta.io/stacks/new).
+2. In the **Source** step paste the contents of `komuta.yaml` into the box (or upload the file) and press **Create plan**.
+3. The "Choose where this Stack goes" dialog asks for whatever `komuta.yaml` leaves open (project, Git and registry connections, repo). You do not have to fill in the `<...>` values first; your answers are written into the YAML.
+4. Review the plan: see what gets created and the monthly cost (a plan is valid for 30 minutes).
 5. Enter secret values in the one-time secure form if asked, then **Publish**.
+
+Install link (public repo only): [Install on Komuta](https://console.komuta.io/stacks/new?template=https://github.com/<OWNER>/<REPO>/blob/main/komuta.yaml) opens the "Install from a template" card with `komuta.yaml` loaded into the editor; steps 3-5 are the same. It does not work for a private repo.
 
 For installation with an MCP agent: stack-spec `docs/SETUP-WITH-MCP.md`.
 

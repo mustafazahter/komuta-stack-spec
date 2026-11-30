@@ -2,9 +2,13 @@
 #  <STACK-ADI> · Komuta Stack  (stack-spec şablonu)
 # ============================================================================
 #  Bu dosyayı console.komuta.io/stacks/new ekranında Kaynak adımında
-#  'YAML yapıştır' ile yapıştır (ya da dosyayı yükle): komuta.yaml -> Planı incele -> Yayınla.
+#  'YAML yapıştır' ile yapıştır (ya da dosyayı yükle), sonra 'Plan oluştur'a bas.
+#  'Stack'in nereye kurulacağını seç' penceresi YAML'ın açık bıraktığı değerleri sorar
+#  (proje, Git/registry bağlantısı, repo; diğer yer tutucular serbest metin) ve cevapları
+#  YAML'a yazar. Yer tutucuları önceden doldurmak zorunda değilsin. Sonra: planı incele -> Yayınla.
+#  Planı onaylamadan hiçbir şey çalışmaz.
 #
-#  <...> yer tutucularını doldur, sonra doğrula:
+#  İstersen <...> yer tutucularını kendin doldur, sonra doğrula:
 #      python tools/validate_stack.py .
 #  Kurallar: docs/KOMUTA-YAML.md (stack-spec reposunda)
 # ============================================================================

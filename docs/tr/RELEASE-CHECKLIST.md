@@ -14,7 +14,8 @@ Repoyu public yapmadan önce sırayla işaretle. Kutu işaretlemeden önce komut
 ## Doğrulama
 - [ ] `python tools/validate_stack.py .` → `GECTI`, 0 hata (eski `README.en.md` düzeni hata değil, taşıma adımlarını söyleyen bir uyarı verir)
 - [ ] `python tools/validate_stack.py . --strict` → uyarı da yok (veya her uyarının gerekçesi README'de)
-- [ ] Yer tutucu (`<...>`) kalmadı (README ve `.env.example` dahil), yalnız kullanıcının dolduracağı `komuta.yaml` alanları bilinçli yer tutucu
+- [ ] README ve `.env.example` içinde doldurulmamış yer tutucu (`<...>`) yok. `komuta.yaml` içinde yer tutucu yalnız okuyucunun vereceği değerler için kalabilir (hedef proje, bağlantılar, repo, kullanıcının dolduracağı diğer alanlar); plan oluşturulurken konsol bunları sorar
+- [ ] Yer tutucular konsolun kuralına uyuyor ([KOMUTA-YAML.md](KOMUTA-YAML.md#21-yer-tutucular-ve-konsolun-soruları)): yalnız ASCII harf, Türkçe harf yok, `/` yok, rakamla başlamıyor; değer satırı sonu yorumlarında `<...>` yok
 - [ ] Testler yeşil (`python -m pytest -q`)
 - [ ] `komuta.yaml` ve `examples/*.yaml` Komuta MCP doğrulamasından geçti (yer tutucular gerçek değerle değiştirilerek)
 

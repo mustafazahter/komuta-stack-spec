@@ -13,7 +13,7 @@ LICENSE and .env.example.
 Kullanim:
     python tools/validate_stack.py <dizin|dosya.yaml> [--allow-placeholders]
                                    [--strict] [--format text|json]
-                                   [--no-secret-scan]
+                                   [--no-secret-scan] [--console]
 
 Cikis kodu: 0 = hata yok, 1 = hata var (veya --strict ile uyari var), 2 = kullanim hatasi.
 Bagimlilik: yalniz PyYAML.
@@ -178,6 +178,149 @@ def walk_strings(obj: Any, path: str = "") -> Iterable[tuple[str, str]]:
     elif isinstance(obj, list):
         for i, v in enumerate(obj):
             yield from walk_strings(v, f"{path}[{i}]")
+
+
+# --------------------------------------------------------------------------- console paste flow
+# The Komuta console asks for whatever a pasted/uploaded komuta.yaml leaves open before it creates the plan
+# (project, Git/registry connection, repository, any other `<name>` placeholder). These rules mirror what the console
+# reads, so the validator can show the questions and warn about shapes the console would misread.
+
+CONSOLE_PLACEHOLDER_RE = re.compile(r"<([A-Za-z][A-Za-z0-9 _.-]{0,62})>")
+_CONSOLE_KEY_LINE = re.compile(r"^(?:-\s+)?([A-Za-z_][\w-]*)\s*:")
+_CONSOLE_KEY_VALUE = re.compile(r"^(\s*(?:-\s+)?[A-Za-z_][\w-]*\s*:\s+)(.*?)(\s+#.*)?$")
+_CONSOLE_KIND_BY_PATH = {
+    "target.project": "project",
+    "target.connections.git": "git",
+    "target.connections.registry": "registry",
+}
+_CONSOLE_REPOSITORY_PATH = "services.source.repository"
+_CONSOLE_KIND_ORDER = ("project", "git", "registry", "repository", "text")
+
+
+def _unquote(value: str) -> str:
+    v = value.strip()
+    return v[1:-1] if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'" else v
+
+
+def console_lines(text: str) -> list[tuple[int, str, str | None, str | None]]:
+    """``(line index, line, dotted key path, service name)`` for every non-comment line, read by indentation the way
+    the console reads it. Lines inside a ``|`` / ``>`` block are text (path ``None``)."""
+    out: list[tuple[int, str, str | None, str | None]] = []
+    parents: list[tuple[int, str]] = []
+    item: str | None = None
+    block: int | None = None
+    for index, line in enumerate(re.split(r"\r?\n", text)):
+        trimmed = line.lstrip()
+        if not trimmed:
+            continue
+        indent = len(line) - len(trimmed)
+        if block is not None and indent > block:
+            out.append((index, line, None, item))
+            continue
+        block = None
+        if trimmed.startswith("#"):
+            continue
+        m = _CONSOLE_KEY_LINE.match(trimmed)
+        path: str | None = None
+        if m:
+            key_indent = indent + (len(trimmed) - len(trimmed[1:].lstrip())) if trimmed.startswith("-") else indent
+            while parents and parents[-1][0] >= key_indent:
+                parents.pop()
+            path = ".".join([k for _, k in parents] + [m.group(1)])
+            parents.append((key_indent, m.group(1)))
+            kv = _CONSOLE_KEY_VALUE.match(line)
+            if len(parents) == 2 and trimmed.startswith("-"):
+                item = None
+            if len(parents) == 2 and m.group(1) == "name":
+                item = _unquote(kv.group(2) if kv else "") or None
+            if re.fullmatch(r"[|>][-+0-9]*", kv.group(2) if kv else ""):
+                block = key_indent
+        out.append((index, line, path, item))
+    return out
+
+
+def _console_value_at(data: Any, path: tuple[str, ...]) -> Any:
+    node = data
+    for key in path:
+        if isinstance(node, dict):
+            node = node.get(key)
+        else:
+            return None
+    return node
+
+
+def console_choices(text: str, doc: Any) -> list[dict[str, Any]]:
+    """What the console asks before it plans, in its order: values the manifest leaves out, then placeholders."""
+    fields: dict[str, dict[str, Any]] = {}
+    for _index, line, path, item in console_lines(text):
+        kv = _CONSOLE_KEY_VALUE.match(line)
+        value = kv.group(2) if kv else None
+        if path == _CONSOLE_REPOSITORY_PATH and value and CONSOLE_PLACEHOLDER_RE.search(value):
+            f = fields.get(value)
+            if f is None:
+                fields[value] = {"kind": "repository", "token": value, "name": item or ""}
+            elif item and item not in f["name"].split(", "):
+                f["name"] = f"{f['name']}, {item}" if f["name"] else item
+            continue
+        for m in CONSOLE_PLACEHOLDER_RE.finditer(line):
+            kind = _CONSOLE_KIND_BY_PATH.get(path or "", "text")
+            f = fields.get(m.group(0))
+            if f is None:
+                fields[m.group(0)] = {"kind": kind, "token": m.group(0), "name": m.group(1).strip()}
+            elif f["kind"] == "text" and kind != "text":
+                f["kind"] = kind
+    omitted: list[dict[str, Any]] = []
+    if isinstance(doc, dict):
+        target = doc.get("target")
+        if target is None or isinstance(target, dict):
+            services = doc.get("services") if isinstance(doc.get("services"), list) else []
+            builds = any(str(_console_value_at(sv, ("build", "strategy")) or "").lower() != "image" for sv in services)
+            connections = _console_value_at(doc, ("target", "connections"))
+            for path_t, kind, for_builds in ((("target", "project"), "project", False),
+                                             (("target", "connections", "git"), "git", True),
+                                             (("target", "connections", "registry"), "registry", True)):
+                if for_builds:
+                    if not builds:
+                        continue
+                    if connections is not None and not isinstance(connections, dict):
+                        continue
+                v = _console_value_at(doc, path_t)
+                if v is None or (isinstance(v, str) and not v.strip()):
+                    omitted.append({"kind": kind, "token": ".".join(path_t), "name": path_t[-1], "omitted": True})
+    allc = omitted + list(fields.values())
+    return sorted(allc, key=lambda c: _CONSOLE_KIND_ORDER.index(c["kind"]))
+
+
+def check_console_flow(text: str, doc: Any, fname: str, rep: "Report") -> None:
+    """Warnings for shapes the console would misread when the file is pasted."""
+    for index, line, path, _item in console_lines(text):
+        if path is None:
+            continue
+        kv = _CONSOLE_KEY_VALUE.match(line)
+        comment = kv.group(3) if kv and kv.group(3) else ""
+        if comment and CONSOLE_PLACEHOLDER_RE.search(comment):
+            rep.warn("CONSOLE_COMMENT_PLACEHOLDER", fname, f"satir {index + 1}",
+                     "satir sonu yorumunda <...> var; konsol bunu da yer tutucu sayip gereksiz soru sorar "
+                     "(yorumu ayri bir satira tasi ya da <...> yerine {...} yaz)")
+    for path, value in walk_strings(doc):
+        for m in PLACEHOLDER_RE.finditer(value):
+            if not CONSOLE_PLACEHOLDER_RE.fullmatch(m.group(0)):
+                rep.warn("CONSOLE_PLACEHOLDER_SHAPE", fname, path,
+                         f"`{m.group(0)}` konsolun tanidigi yer tutucu degil (yalniz ASCII harfle baslayan, harf/rakam/"
+                         "bosluk/_/./- iceren, en cok 63 karakter); konsol sormaz, plan bu degerle basarisiz olabilir")
+
+
+def format_console_choices(choices: list[dict[str, Any]]) -> str:
+    if not choices:
+        return "konsol hicbir sey sormaz (yer tutucu ve eksik hedef degeri yok)"
+    labels = {"project": "proje secici", "git": "Git baglantisi secici", "registry": "registry baglantisi secici",
+              "repository": "repo secici (Git baglantisinin listesinden)", "text": "serbest metin (bos birakilabilir)"}
+    rows = []
+    for c in choices:
+        extra = " [YAML'da yazilmamis, target altina eklenir]" if c.get("omitted") else ""
+        who = f" ({c['name']})" if c["kind"] == "repository" and c["name"] else ""
+        rows.append(f"  - {labels[c['kind']]}: {c['token']}{who}{extra}")
+    return "\n".join(rows)
 
 
 # --------------------------------------------------------------------------- manifest rules
@@ -759,6 +902,7 @@ def check_dir(root: Path, rep: Report, allow_placeholders: bool, secret_scan: bo
         if doc is not None:
             docs[mf.name] = doc
             check_manifest(doc, mf.name, rep, allow_placeholders)
+            check_console_flow(text, doc, mf.name, rep)
     for mfname, doc in docs.items():
         _check_dockerfiles(root, doc, mfname, rep)
 
@@ -923,6 +1067,7 @@ def run(path: Path, allow_placeholders: bool = False, secret_scan: bool = True) 
         doc = load_manifest(text, path.name, rep)
         if doc is not None:
             check_manifest(doc, path.name, rep, allow_placeholders)
+            check_console_flow(text, doc, path.name, rep)
         if secret_scan:
             scan_text(text, path.name, rep)
     else:
@@ -939,15 +1084,25 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--format", choices=("text", "json"), default="text")
     ap.add_argument("--no-secret-scan", action="store_true", help="sir sizinti taramasini atla")
     ap.add_argument("--quiet", action="store_true", help="INFO satirlarini gizle")
+    ap.add_argument("--console", action="store_true",
+                    help="konsola yapistirilinca plan oncesi hangi degerlerin soruldugunu goster (komuta.yaml)")
     args = ap.parse_args(argv)
 
     rep = run(Path(args.path), args.allow_placeholders, not args.no_secret_scan)
+    choices: list[dict[str, Any]] | None = None
+    if args.console:
+        p = Path(args.path)
+        mf = p / "komuta.yaml" if p.is_dir() else p
+        if mf.is_file():
+            ctext = mf.read_text(encoding="utf-8", errors="replace")
+            choices = console_choices(ctext, load_manifest(ctext, mf.name, Report()))
     errors, warnings = rep.count(ERROR), rep.count(WARNING)
     failed = errors > 0 or (args.strict and warnings > 0)
 
     if args.format == "json":
         print(json.dumps({"path": args.path, "errors": errors, "warnings": warnings, "ok": not failed,
-                          "findings": [asdict(f) for f in rep.items]}, ensure_ascii=False, indent=2))
+                          "findings": [asdict(f) for f in rep.items],
+                          **({"console_choices": choices} if choices is not None else {})}, ensure_ascii=False, indent=2))
     else:
         order = {ERROR: 0, WARNING: 1, INFO: 2}
         for f in sorted(rep.items, key=lambda x: order[x.severity]):
@@ -956,6 +1111,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f.render())
         verdict = "BASARISIZ" if failed else "GECTI"
         print(f"\n{verdict}: {errors} hata, {warnings} uyari, {rep.count(INFO)} bilgi  [{args.path}]")
+        if choices is not None:
+            print("\nKonsol yapistirilinca \"Plan olustur\" oncesi sorar:\n" + format_console_choices(choices))
     return 1 if failed else 0
 
 

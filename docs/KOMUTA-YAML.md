@@ -73,7 +73,39 @@ target:
     registry: komuta
 ```
 
-In a repo that someone else will fork and use, `project` and `connections.git` are placeholders (`<project-name>`): everyone's own name is different.
+In a repo that someone else will use, `project` and `connections.git` are placeholders (`<project-name>`) or are not written at all: everyone's own name is different, and the console asks for them (see 2.1).
+
+### 2.1 Placeholders and the console's questions
+
+You do not have to fill in a shared stack's own values by hand. Whether you paste, upload or type a `komuta.yaml` in the console, **Create plan** first asks for the values the YAML leaves open, in a dialog titled "Choose where this Stack goes" (Turkish console: "Stack'in nereye kurulacağını seç"). The answers are written into the YAML before the plan is created, and the editor shows the text that was planned. Nothing runs until you approve the plan. So a published stack does not have to write a project or connection name: keep placeholders, or leave `target` values out.
+
+| In the YAML | The console asks | Becomes |
+|---|---|---|
+| `<name>` under `target.project` | A project picker. The project is always the reader's choice; a stack never creates a project. | The chosen project |
+| `<name>` under `target.connections.git` | A Git connection picker | The chosen Git connection |
+| `<name>` under `target.connections.registry` | A container registry connection picker | The chosen registry connection |
+| `<name>` anywhere else | Free text. If left blank, the placeholder stays as it is. | The text you typed |
+| `<name>` inside `services[].source.repository` (e.g. `https://github.com/<user>/<repo>.git`) | One repo, picked from the Git connection's repo list. Services that share the same repo share one choice; an exact match in the list is selected automatically; if Komuta cannot list the repos, type the URL. | The chosen repo |
+| `target.project` not written | Always asked | Added under `target` |
+| `target.connections.git` / `.registry` not written | Asked only when some service is built from source (a service whose `build.strategy` is not `image`) | Added under `target` |
+
+If the account has only one Git or one registry connection, it is filled in automatically.
+
+What the console treats as a placeholder:
+
+- `<`, then a letter, then letters, digits, spaces, `_`, `.` or `-` (at most 63 characters), then `>`. ASCII letters only.
+- Content with a Turkish letter (ı, ş, ğ ...), a `/`, or a leading digit is **not** a placeholder: the console does not ask for it.
+- Placeholders in a full comment line (starting with `#`) are not asked. But a `<name>` in a comment at the **end of a value line** (`value: x  # /hook/<name>`) is asked by mistake: do not use `<...>` in value-line comments.
+- Lines inside a `|` or `>` block text count as text, not keys; placeholders there are asked as plain values (free text).
+
+Also in the console:
+
+- The plan review shows the spending limit and the cost per resource.
+- After a successful apply the console shows the "Setup notes" and outputs (see [7.6.1](#761-notes-and-outputs)).
+- A secret Komuta generated (`source: generate`) can be shown once from the Stack page.
+- A Stack can be deleted from the Stack page.
+
+Install link for a README: [README-STANDARD.md](README-STANDARD.md).
 
 ## 3. apply
 

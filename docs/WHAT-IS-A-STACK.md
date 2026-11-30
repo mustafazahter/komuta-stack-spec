@@ -70,6 +70,10 @@ See [ANATOMY.md](ANATOMY.md) for the full list of required and recommended files
 
 ## Overview of installation
 
-The Komuta console (`console.komuta.io/stacks/new`) has no URL prefill. "One click" means: paste the contents of the repo's `komuta.yaml` into the **komuta.yaml** box, **Review the plan**, approve, **Publish**. Alternatively hand it to an MCP agent (see [SETUP-WITH-MCP.md](SETUP-WITH-MCP.md)).
+In the Komuta console (`console.komuta.io/stacks/new`), paste the contents of the repo's `komuta.yaml` into the **komuta.yaml** box (or upload the file) and press **Create plan**. A dialog ("Choose where this Stack goes") asks only for what the YAML leaves open: the project, the Git and registry connections, the repo. You do not have to fill in the placeholders first (details: [KOMUTA-YAML.md](KOMUTA-YAML.md#21-placeholders-and-the-consoles-questions)). Then review the plan, approve, **Publish**. Nothing runs until you approve the plan.
+
+A stack repo can also offer an install link: `https://console.komuta.io/stacks/new?template=<GitHub file link>` opens the "Install from a template" card and loads the file into the editor. It works only for a public GitHub `.yaml`/`.yml` file, not for a private repo. You still review the YAML and approve the plan (see [README-STANDARD.md](README-STANDARD.md)).
+
+Alternatively hand it to an MCP agent (see [SETUP-WITH-MCP.md](SETUP-WITH-MCP.md)).
 
 Next: [ANATOMY.md](ANATOMY.md).

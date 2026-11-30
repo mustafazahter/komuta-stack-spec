@@ -14,7 +14,8 @@ Tick these in order before making the repo public. **Actually run** the command 
 ## Validation
 - [ ] `python tools/validate_stack.py .` → `GECTI`, 0 errors (a legacy `README.en.md` layout gives a warning with migration steps, not an error)
 - [ ] `python tools/validate_stack.py . --strict` → no warnings either (or the reason for each warning is in the README)
-- [ ] No placeholders (`<...>`) left (including README and `.env.example`); only the `komuta.yaml` fields the user will fill in are deliberate placeholders
+- [ ] No unfilled placeholders (`<...>`) in the README and `.env.example`. In `komuta.yaml` a placeholder may stay only for what the reader supplies (target project, connections, repo, other fields the user fills in); the console asks for them when the plan is created
+- [ ] Placeholders follow the console's rule ([KOMUTA-YAML.md](KOMUTA-YAML.md#21-placeholders-and-the-consoles-questions)): ASCII letters only, no Turkish letter, no `/`, no leading digit; no `<...>` in a comment at the end of a value line
 - [ ] Tests are green (`python -m pytest -q`)
 - [ ] `komuta.yaml` and `examples/*.yaml` passed Komuta MCP validation (with the placeholders replaced by real values)
 

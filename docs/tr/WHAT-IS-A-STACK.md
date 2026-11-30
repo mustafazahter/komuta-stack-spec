@@ -70,6 +70,10 @@ Zorunlu ve önerilen dosyaların tam listesi için [ANATOMY.md](ANATOMY.md).
 
 ## Kuruluma bakış
 
-Komuta konsolunda (`console.komuta.io/stacks/new`) URL ile ön-doldurma yoktur. "Tek tık" şudur: repodaki `komuta.yaml` içeriğini **komuta.yaml** kutusuna yapıştır, **Planı incele**, onayla, **Yayınla**. Alternatif olarak bir MCP ajanına bırak (bkz. [SETUP-WITH-MCP.md](SETUP-WITH-MCP.md)).
+Komuta konsolunda (`console.komuta.io/stacks/new`) repodaki `komuta.yaml` içeriğini **komuta.yaml** kutusuna yapıştır (ya da dosyayı yükle) ve **Plan oluştur**'a bas. Bir pencere ("Stack'in nereye kurulacağını seç") yalnız YAML'ın açık bıraktığı değerleri sorar: proje, Git ve registry bağlantıları, repo. Yer tutucuları önceden doldurmak zorunda değilsin (ayrıntı: [KOMUTA-YAML.md](KOMUTA-YAML.md#21-yer-tutucular-ve-konsolun-soruları)). Sonra planı incele, onayla, **Yayınla**. Planı onaylayana kadar hiçbir şey çalışmaz.
+
+Bir stack repo'su kurulum bağlantısı da sunabilir: `https://console.komuta.io/stacks/new?template=<GitHub dosya bağlantısı>` "Şablondan kur" kartını açar ve dosyayı düzenleyiciye yükler. Yalnız herkese açık bir GitHub `.yaml`/`.yml` dosyası için çalışır, özel (private) repoda çalışmaz. YAML'ı yine incelersin ve planı yine sen onaylarsın (bkz. [README-STANDARD.md](README-STANDARD.md)).
+
+Alternatif olarak bir MCP ajanına bırak (bkz. [SETUP-WITH-MCP.md](SETUP-WITH-MCP.md)).
 
 Sonraki: [ANATOMY.md](ANATOMY.md).

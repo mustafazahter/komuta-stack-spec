@@ -59,7 +59,7 @@ Kurallar: değerler literal, birleştirme yok; hassas ad (`...TOKEN` vb.) inline
 
 `template/komuta.yaml` ya da uygun örneği kopyala:
 
-1. `name`, `target.project`, `target.connections.git`, `services[].source.repository` yer tutucularını doldur (yayınlarken başkası kendi değerini yazacak; repoda yer tutucu kalır).
+1. `name`, `target.project`, `target.connections.git`, `services[].source.repository` yer tutucularını doldurmak zorunda değilsin: bırak, plan oluşturulurken konsol bir pencerede sorar ([KOMUTA-YAML.md](KOMUTA-YAML.md#21-yer-tutucular-ve-konsolun-soruları)). Yine de yayın öncesi doğrula; repoda yalnız okuyucunun vereceği değerler için yer tutucu kalır.
 2. `compute.plan`: `dz-nano` ücretsiz ama çok küçük; çoğu servis için `dz-dev` yeterli. Ağır işler (Wine/MT5 gibi) `dz-premium`.
 3. `network.public` yalnız gerekiyorsa.
 4. `apply.createMissingProject: false`.
@@ -80,7 +80,7 @@ Dockerfile `plugins/` klasörünü imaja kopyalamalı (şablonda var).
 
 ```sh
 python tools/validate_stack.py ../benim-stack --allow-placeholders   # yer tutucu kalmışsa
-python tools/validate_stack.py ../benim-stack                          # yayın öncesi: yer tutucu yok
+python tools/validate_stack.py ../benim-stack                          # yayın öncesi: kalan her yer tutucuyu listeler
 ```
 
 Hataları [KOMUTA-YAML.md](KOMUTA-YAML.md) hata tablosuyla çöz. Komuta MCP'li bir ajan kullanıyorsan manifest'i ayrıca sunucu tarafında doğrulat ([SETUP-WITH-MCP.md](SETUP-WITH-MCP.md)).
